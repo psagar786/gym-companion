@@ -1,5 +1,8 @@
 # Gym Companion V3 — Member & Coach Apps
 
+For the account-free Motion release, see [Fitness 7 Motion: local setup and Vercel release](LOCAL-WORKOUT.md). The historical member and coach documentation below does not apply to Motion.
+
+
 Fitness 7’s account-enabled workout companion. V3 uses two simple Vercel apps backed by one secure Supabase database. V1 and V2 stay unchanged.
 
 ## Product documentation

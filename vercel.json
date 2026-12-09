@@ -2,6 +2,7 @@
   "buildCommand": "node scripts/build-member-public.mjs",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "git": {"deploymentEnabled": {"codex/fitness7-motion": false}},
   "headers": [
     {"source":"/(.*)","headers":[
       {"key":"X-Content-Type-Options","value":"nosniff"},

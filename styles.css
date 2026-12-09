@@ -219,3 +219,220 @@
 .member-app .compound-artwork-part img{width:100%;height:100%;object-fit:contain}
 .member-app .compound-artwork-part small{position:absolute;right:3px;top:2px;font-size:12px;color:#fff;background:#202020;border-radius:3px;padding:0 3px}
 .member-app .compound-component-name{font-size:18px;overflow-wrap:anywhere}
+
+/* Reserved artwork layouts with bounded, in-place recovery for member exercise guides. */
+.member-app .asset-feedback{position:absolute;inset:auto 4px 5px;text-align:center;font-size:.66rem;font-weight:700;color:#d5c6bf;pointer-events:none}
+.member-app .has-image:not(.asset-loaded) .asset-feedback{z-index:1}
+.member-app .asset-loaded>.asset-feedback{display:none}
+.member-app .image-frame img[hidden]{display:none}
+.member-app .compound-artwork-part.asset-missing{background:#202020}
+.member-app .detail-visual.asset-missing .asset-feedback{inset:auto 4px auto;top:calc(50% + 29px)}
+.member-app .detail-visual.asset-missing::before{transform:translateY(-40px)}
+.member-app .asset-retry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:92px;min-height:44px;padding:0 8px;border:1px solid #f45112;border-radius:8px;background:#252525;color:#fff;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;z-index:2}
+.member-app .asset-retry:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.member-app .asset-retry[hidden]{display:none}
+
+/* Motion uses the same credited artwork already included with Fitness 7. */
+.motion-card{border-color:#ad6847;margin-block:1rem;display:grid;gap:.75rem}
+.motion-card :is(h2,p){margin:.2rem 0}
+.motion-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.motion-actions button{min-height:44px}
+.motion-stage{max-width:340px;margin:0 auto;text-align:center;width:100%}
+.motion-stage[hidden]{display:none!important}
+.motion-stage img{display:block;aspect-ratio:1;width:100%;object-fit:contain;background:#23211f;border-radius:.75rem}
+.motion-stage figcaption{padding:.4rem;font-weight:700}
+
+/* Monday artwork uses the existing static movement pose plus one visible-only layer. */
+.member-app .thumbnail-motion-frame { position:relative; }
+.member-app .thumbnail-motion-frame > .thumbnail-motion-overlay {
+  position:absolute; inset:0; display:block; width:100%; height:100%;
+  object-fit:contain; opacity:0; pointer-events:none; z-index:1;
+}
+.member-app .thumbnail-motion-frame.thumbnail-motion-alternate > .thumbnail-motion-overlay { opacity:1; }
+.member-app [data-toggle-thumbnail-motion] { min-height:44px; margin:0 0 12px; }
+@media(prefers-reduced-motion:reduce){
+ .member-app .thumbnail-motion-frame.thumbnail-motion-alternate > .thumbnail-motion-overlay { opacity:0; }
+}
+
+.press-3d{margin-block:1rem;display:grid;gap:.6rem;border-color:#ba7854}
+.press-3d :is(h2,p){margin:.2rem 0}
+.press-3d [hidden]{display:none!important}
+.press-canvas{overflow:hidden;height:clamp(230px,58vw,390px);background:#20201f;border-radius:.85rem}
+.press-canvas canvas{width:100%;height:100%;display:block}
+.press-controls{display:grid;gap:.7rem;margin-top:.75rem}
+.press-controls label{display:grid;grid-template-columns:minmax(6.5rem,auto) minmax(0,1fr);align-items:center;gap:.55rem}
+.press-controls input{width:100%;accent-color:#d77e55}
+.press-controls button{min-height:44px}
+
+/* Motion workout artwork: let the main exercise use the full card on phones;
+   keep warm-up and recovery easier to scan at larger widths. */
+.member-app [data-motion-workout] .workout-list {
+  --motion-workout-thumbnail: 192px;
+}
+.member-app [data-motion-workout] .guided-panel {
+  --motion-workout-thumbnail: 168px;
+}
+.member-app [data-motion-workout] :is(.workout-list, .guided-panel) .exercise {
+  grid-template-columns: var(--motion-workout-thumbnail) minmax(0, 1fr);
+  grid-template-areas: "visual copy";
+}
+.member-app [data-motion-workout] :is(.workout-list, .guided-panel) .exercise > .visual-button {
+  width: min(100%, var(--motion-workout-thumbnail)) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 44px;
+}
+.member-app [data-motion-workout] .guided-scroll {
+  max-height: min(425px, 65svh);
+}
+.member-app [data-motion-workout] .compound-artwork-part > small {
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  .member-app [data-motion-workout] .workout-list {
+    --motion-workout-thumbnail: clamp(204px, 58vw, 244px);
+  }
+  .member-app [data-motion-workout] .workout-list .exercise {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "visual" "copy";
+    gap: 13px;
+  }
+  .member-app [data-motion-workout] .workout-list .exercise > .visual-button {
+    justify-self: center;
+  }
+  .member-app [data-motion-workout] .guided-panel {
+    --motion-workout-thumbnail: clamp(156px, 41vw, 168px);
+  }
+}
+@media (max-width: 359px) {
+  .member-app [data-motion-workout] .guided-panel {
+    --motion-workout-thumbnail: 160px;
+  }
+  .member-app [data-motion-workout] .guided-panel .exercise {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "visual" "copy";
+  }
+  .member-app [data-motion-workout] .guided-panel .exercise > .visual-button {
+    justify-self: center;
+  }
+}
+
+.human-demo{margin-block:1rem;display:grid;gap:.6rem;border-color:#b77a58}
+.human-demo :is(h2,p){margin:.2rem 0}
+.human-demo [hidden]{display:none!important}
+.human-demo video{width:100%;max-width:640px;aspect-ratio:16/9;border-radius:.75rem;background:#20201f}
+.human-demo small a{text-decoration:underline}
+
+/* Video provenance stays one tap away without taking over exercise details. */
+.human-demo-heading,.human-credits-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.human-demo-heading [data-human-credits] {min-height:44px;margin:0;text-decoration:underline}
+.human-demo [data-human-replay] {justify-self:start; min-height:44px}
+.human-demo-pending {margin-block:1rem;padding:.55rem .75rem;font-size:.86rem;line-height:1.4;color:var(--muted);border-left:2px solid var(--line)}
+.human-demo-pending strong {color:var(--ink)}
+.human-credits-dialog {width:min(38rem,calc(100% - 1.5rem));max-height:85dvh;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:#232323;color:var(--ink);overflow:auto}
+.human-credits-dialog::backdrop {background:#000a}
+.human-credits-heading h2,.human-credits-dialog h3 {margin:.2rem 0}
+.human-credits-dialog ul {padding-inline-start:1.1rem}
+.human-credits-dialog li {margin-block:.9rem}
+.human-credits-dialog p {margin:.2rem 0;color:var(--muted)}
+.human-credits-dialog a {text-decoration:underline;color:#ffac90}
+.human-credits-dialog button {min-height:44px}
+
+.human-demo-source {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.human-demo-source > div {min-width:0}
+.human-demo-source .human-source-label {display:block;color:var(--ink)}
+.human-demo-source > a {display:inline-flex;align-items:center;min-height:44px;margin:0;text-decoration:underline}
+
+.human-demo video {inline-size:100%;max-inline-size:480px;block-size:auto;object-fit:contain}
+.human-demo video.human-demo-portrait {aspect-ratio:8 / 9}
+
+/* Two cameras share one video stream, in sync on narrow and wide screens. */
+.human-demo video{width:100%;max-width:none;aspect-ratio:720/282;object-fit:contain}
+.human-bench-label{font-weight:750}
+.human-angle-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);text-align:center;gap:.35rem;color:#f0dccc;font-size:.82rem;font-weight:700}
+.human-demo-chapters{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.human-demo-chapters button{min-height:44px}
+.exercise-source-footer{display:flex;justify-content:flex-end;padding-block:.75rem 1rem}
+
+/* Equipment setup keeps reference art and the simplified bench diagram distinct. */
+.setup-illustration {margin-block:1rem;display:grid;gap:1rem}
+.setup-illustration :is(h2,p,figure) {margin:0}
+.setup-illustration > header > h2 {margin-top:.2rem}
+.setup-bench {max-width:31rem;width:100%;border:1px solid #54504a;border-radius:.75rem;padding:.75rem;background:#201f1d}
+.setup-bench > figcaption {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem;color:var(--ink)}
+.setup-bench > figcaption span {font-size:.825rem;color:#f1a889}
+.setup-bench svg {display:block;width:100%;height:auto;margin:.35rem 0}
+.setup-svg-pad,.setup-svg-support,.setup-svg-floor,.setup-svg-body,.setup-svg-feet,.setup-svg-guide {fill:none;stroke-linecap:round;stroke-linejoin:round}
+.setup-svg-pad {stroke:#f5a181;stroke-width:10}
+.setup-svg-support {stroke:#a99d91;stroke-width:5}
+.setup-svg-floor {stroke:#746b63;stroke-width:2}
+.setup-svg-body {stroke:#eae0d6;stroke-width:7}
+.setup-svg-head {fill:#eae0d6}
+.setup-svg-feet {stroke:#aee3b1;stroke-width:5}
+.setup-svg-guide {stroke:#bda79b;stroke-width:1.5;stroke-dasharray:3 4}
+.setup-svg-contact {fill:#ffad90}
+.setup-bench-key {list-style:none;margin:.25rem 0 0;padding:0;display:grid;gap:.35rem;font-size:.85rem}
+.setup-key-dot {display:inline-block;width:.55rem;height:.55rem;margin-right:.35rem;border-radius:50%;background:#aee3b1}
+.setup-key-support {background:#ffad90}
+.setup-poses {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;max-width:54rem}
+.setup-poses > figure {max-width:25rem;min-width:0;width:100%;align-self:start}
+.setup-pose-frame {aspect-ratio:1;background:#1d1d1c;border:1px solid var(--line);border-radius:.65rem;overflow:hidden}
+.setup-pose-frame img {display:block;max-width:100%;width:100%;height:100%;object-fit:contain}
+.setup-poses figcaption {margin-block:.3rem;font-weight:750;font-size:.87rem}
+.setup-poses p,.setup-illustration-cue {line-height:1.45;overflow-wrap:anywhere}
+.setup-illustration-cue {border-left:2px solid #f5a181;padding:.2rem 0 .2rem .65rem}
+
+.exercise-detail-modes{display:flex;flex-wrap:wrap;gap:.55rem;margin-block:1rem}
+.exercise-detail-modes .pill{min-height:44px;min-width:112px}
+.exercise-detail-modes .pill[aria-pressed="true"]{background:#e69675;color:#251912;border-color:#e69675;font-weight:750}
+[data-exercise-panel][hidden]{display:none!important}
+
+/* Reserve the player space before load; keep all provider controls visible. */
+.official-player-slot{inline-size:100%;min-inline-size:min(200px,100%);max-inline-size:640px;min-block-size:200px;aspect-ratio:16/9;justify-self:center;position:relative;background:#181818;border-radius:.75rem;overflow:hidden}
+.official-player-slot iframe{position:absolute;inset:0;display:block;inline-size:100%;block-size:100%;border:0}
+.human-demo-short .official-player-slot{inline-size:min(100%,18rem,35svh);block-size:clamp(200px,58svh,30rem);aspect-ratio:9/16}
+.human-demo-square .official-player-slot{inline-size:min(100%,23rem);aspect-ratio:1}
+.human-demo-embed a{display:inline-flex;align-items:center;justify-self:start;min-height:44px}
+@media (max-width:640px){
+ .shell:has([data-official-demo]) .detail-hero{padding:6px 0}
+ .shell:has([data-official-demo]) .detail-hero>p{margin:.25rem 0}
+ .shell:has([data-official-demo]) .dose-card{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px}
+ .shell:has([data-official-demo]) .exercise-detail-modes{margin-block:.65rem}
+}
+/* Give the movement the first screen on compact phones. */
+@media (max-width:640px){
+ .shell:has([data-official-demo]) .detail-hero h1{font-size:clamp(1.35rem,5.4vw,1.7rem)}
+ .human-demo-embed .official-player-slot{grid-row:1}
+ .human-demo-embed .human-demo-heading h2{font-size:1.15rem}
+}
+
+.workout-header{margin-bottom:.75rem}
+.workout-header .topbar{margin-bottom:.32rem}
+.workout-plan-switch{display:flex;align-items:center;gap:.625rem;max-width:100%;font-size:.83rem;color:var(--muted)}
+.workout-plan-switch select{color:var(--ink);background:#272523;border:1px solid #625147;border-radius:.6rem;padding:.4rem .5rem;min-height:44px;max-width:65%}
+.trainer-empty{max-width:36rem;margin-inline:auto}
+.trainer-empty p{color:var(--muted)}
+/* Detail gets the first screen on a narrow phone. The selector stays on all top-level views. */
+.shell:has(#exercise-movement) .workout-plan-switch{display:none}
+
+/* Workout flow: stable, compact live progress, with secondary information at the end. */
+[data-motion-workout] [data-workout-progress]{position:sticky;top:max(5px,env(safe-area-inset-top));z-index:4;margin:10px 0 2px}
+[data-motion-workout] .workout-progress-panel{margin:0;background:#1a1a1a;box-shadow:0 3px 14px #0007}
+[data-motion-workout] .workout-motion-actions{display:flex;justify-content:flex-end;margin:0}
+[data-motion-workout] [data-toggle-thumbnail-motion]{margin:0;min-height:44px}
+[data-motion-workout] .detail-head :is(h1,p){margin-block:4px}
+[data-motion-workout] .guided-rest-note{background:#232323;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--muted);font-size:.84rem}
+[data-motion-workout] .workout-finish button:disabled{color:var(--muted);background:#38332f;cursor:not-allowed}
+[data-motion-workout] .workout-finish p{margin:.5rem 0;color:var(--muted);font-size:.84rem;text-align:center}
+.workout-outlook{margin:18px 0 0}
+.workout-outlook summary small{display:block;margin-top:.2rem}
+.workout-outlook summary strong{color:var(--ink)}
+.workout-outlook[open] .outlook-chevron{transform:rotate(180deg)}
+.workout-outlook .outlook-chevron{font-size:1.25rem;color:var(--muted)}
+.workout-outlook .outlook-timeline{display:grid;grid-template-columns:1fr;gap:0;list-style:none;padding:0 0 0 13px;margin:10px 13px;border-left:2px solid #5a4138}
+.workout-outlook .outlook-timeline li{padding:5px 0 10px}
+.workout-outlook .outlook-timeline b{font-size:.86rem}
+.workout-outlook .outlook-timeline p{margin:.15rem 0 0}
+@media(max-width:640px){[data-motion-workout] .topbar{margin-bottom:3px}[data-motion-workout] .version-badge{display:none}}
+@media(max-height:520px){[data-motion-workout] [data-workout-progress]{position:static}}

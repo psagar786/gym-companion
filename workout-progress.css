@@ -1,0 +1,42 @@
+:where(.workout-progress-panel,.workout-summary-dialog) {--workout-track:#353535;--workout-warmup:#f6bd66;--workout-main:#ff8d70;--workout-recovery:#83d3a0}
+:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="warmup"],[data-zone-color="warmup"]) {--workout-zone:var(--workout-warmup)}
+:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="main"],[data-zone-color="main"]) {--workout-zone:var(--workout-main)}
+:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="recovery"],[data-zone-color="recovery"]) {--workout-zone:var(--workout-recovery)}
+.workout-progress-panel {background:#202020;border:1px solid var(--line,#383838);border-radius:14px;padding:13px 14px;margin:12px 0 16px}
+.workout-progress-header,.workout-summary-heading {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.workout-progress-header div {display:grid;gap:4px}
+.workout-progress-header span,.workout-summary-count,.workout-summary-note {font-size:.85rem;color:var(--muted,#b9b4ad)}
+.workout-progress-header [data-workout-percent],.workout-summary-heading [data-workout-percent] {font-size:clamp(1.35rem,6vw,1.75rem);font-variant-numeric:tabular-nums;line-height:1;color:var(--ink,#f7f3eb)}
+.workout-progress-segments {display:flex;align-items:stretch;gap:4px;height:9px;margin:11px 0 10px}
+.workout-progress-track {min-width:0;flex:var(--workout-segment) 1 0;background:var(--workout-track);border-radius:4px;overflow:hidden}
+.workout-progress-track > span {display:block;height:100%;width:var(--workout-fill);background:var(--workout-zone);transition:width .16s ease}
+.workout-progress-legend,.workout-summary-zones {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.workout-progress-legend li {display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0;padding:2px 0;font-size:.78rem;line-height:1.25}
+.workout-zone-dot {width:7px;height:7px;border-radius:50%;background:var(--workout-zone);flex:none}
+.workout-zone-percent {font-variant-numeric:tabular-nums;color:var(--workout-zone)}
+.workout-top-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
+.workout-top-actions > :last-child {margin-inline-start:auto}
+.workout-text-action {min-height:44px;padding:5px 7px;border:0;border-radius:7px;background:none;color:#ffac96;font-size:.85rem;font-weight:700;text-align:start}
+.workout-text-action:hover {text-decoration:underline}
+.workout-text-action:focus-visible,.workout-summary-dialog button:focus-visible,.workout-finish button:focus-visible {outline:2px solid #ffb59f;outline-offset:2px}
+.workout-summary-dialog {width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 32px);overscroll-behavior:contain;overflow:auto;padding:0;border:1px solid #525252;border-radius:18px;background:#202020;color:var(--ink,#f7f3eb)}
+.workout-summary-dialog::backdrop {background:rgba(0,0,0,.72)}
+.workout-summary-content {padding:clamp(13px,4vw,22px)}
+.workout-summary-heading h2 {margin:0;font-size:clamp(1.15rem,5vw,1.45rem)}
+.workout-summary-count {margin:6px 0 15px}
+.workout-summary-zones li {display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;font-size:.8rem}
+.workout-summary-zones li > span:last-child {color:var(--muted,#b9b4ad);font-size:.72rem;line-height:1.2}
+.workout-summary-ring {display:grid;width:min(65px,100%);aspect-ratio:1;position:relative;place-items:center;border-radius:50%;background:conic-gradient(var(--workout-zone) 0 var(--workout-fill),var(--workout-track) var(--workout-fill) 100%);color:var(--ink,#f7f3eb);font-variant-numeric:tabular-nums}
+.workout-summary-ring::before {content:"";position:absolute;inset:5px;border-radius:50%;background:#202020}
+.workout-summary-ring strong {z-index:1;font-size:.94rem}
+.workout-summary-ring.is-empty {background:var(--workout-track)}
+.workout-summary-note {margin:16px 0 12px}
+.workout-summary-content button {min-height:44px;width:100%}
+.workout-finish {margin:14px 0}
+.workout-finish button {min-height:44px;width:100%}
+@media (prefers-reduced-motion:reduce) {.workout-progress-track > span {transition:none}}
+@media (forced-colors:active) {.workout-zone-dot,.workout-progress-track,.workout-summary-ring {border:1px solid CanvasText}.workout-progress-track > span {background:Highlight}}
+/* Align values consistently even when one section reaches three digits. */
+.workout-progress-legend li{display:grid;grid-template-columns:7px minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:baseline}
+.workout-zone-dot{align-self:center}
+.workout-zone-percent{grid-column:2}
