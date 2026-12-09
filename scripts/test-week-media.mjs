@@ -39,12 +39,12 @@ try{
     }
     count.videos++;
    }else{
-    const illustration=p.locator('#exercise-movement .detail-steps img').first();
+    const illustration=p.locator('#exercise-movement [data-detail-pose-start]').first();
     await illustration.scrollIntoViewIfNeeded();
     await illustration.evaluate(i=>i.decode());
     assert.ok(await illustration.evaluate(i=>i.naturalWidth>0),name);
-    if(await p.locator('.human-demo-source').count())count.linkOnly++;
-    else count.illustrationOnly++;
+    assert.equal(await p.getByRole('link',{name:/Watch at source/}).count(),0,name);
+    count.illustrationOnly++;
     pending.push(name);
    }
    await p.locator('[data-close-detail]').click();

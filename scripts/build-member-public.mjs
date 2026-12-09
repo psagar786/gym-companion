@@ -8,7 +8,7 @@ import {trainerArtworkPaths} from '../trainer-plans.js';
 const root=process.cwd(), output=path.join(root,'public');
 const manifest=JSON.parse(execFileSync(process.execPath,['scripts/build-v541-active-asset-manifest.mjs','--json'],{encoding:'utf8',maxBuffer:8*1024*1024}));
 const scriptFiles=[...fs.readFileSync('index.html','utf8').matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-const fixed=['index.html','styles.css','bootstrap.js','member-app.js','workout-store.js','human-exercise-demo.js','human-demo-catalog.js','trainer-plans.js','assets/exercise-demos/flat-dumbbell-press.mp4','assets/exercise-demos/incline-dumbbell-press.mp4','assets/exercise-demos/ATTRIBUTION.txt','workout-ui.js','workout-progress.css','mobile-ui.css','thumbnail-motion.js','assets/fitness7-hero-logo.png',...scriptFiles];
+const fixed=['index.html','styles.css','bootstrap.js','member-app.js','workout-store.js','human-exercise-demo.js','human-demo-catalog.js','trainer-plans.js','assets/exercise-demos/flat-dumbbell-press.mp4','assets/exercise-demos/incline-dumbbell-press.mp4','assets/exercise-demos/ATTRIBUTION.txt','workout-ui.js','workout-progress.css','mobile-ui.css','detail-polish.css','thumbnail-motion.js','assets/fitness7-hero-logo.png',...scriptFiles];
 const active=new Map(manifest.entries.map(e=>[e.path,e]));
 const files=[...new Set([...fixed,...active.keys(),...trainerArtworkPaths()])].sort();
 let bytes=0;

@@ -40,3 +40,54 @@
 .workout-progress-legend li{display:grid;grid-template-columns:7px minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:baseline}
 .workout-zone-dot{align-self:center}
 .workout-zone-percent{grid-column:2}
+
+/* Compact, high-contrast activity rings with plain-text values. */
+.workout-activity-rings {--activity-main:#a6f16f;--activity-warmup:#5edb94;--activity-recovery:#4ad3b1;display:grid;grid-template-columns:minmax(48px,78px) minmax(0,1fr);align-items:center;gap:10px;width:100%}
+.workout-activity-dial {display:block;width:100%;aspect-ratio:1;overflow:visible}
+.workout-activity-dial circle {fill:none;stroke-width:5}
+.workout-activity-track {stroke:#383e37}
+.workout-activity-fill[data-ring-zone="main"] {stroke:var(--activity-main)}
+.workout-activity-fill[data-ring-zone="warmup"] {stroke:var(--activity-warmup)}
+.workout-activity-fill[data-ring-zone="recovery"] {stroke:var(--activity-recovery)}
+.workout-activity-legend {list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.workout-activity-legend li {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:baseline;color:var(--ink,#f7f3eb);font-size:.76rem;min-width:0}
+.workout-activity-legend li strong {font-variant-numeric:tabular-nums;color:var(--activity-main);text-align:right}
+.workout-activity-legend li[data-workout-zone="warmup"] strong {color:var(--activity-warmup)}
+.workout-activity-legend li[data-workout-zone="recovery"] strong {color:var(--activity-recovery)}
+.workout-activity-legend li small {color:var(--muted,#b9b4ad);font-size:.7rem;text-align:right}
+.workout-summary-content .workout-activity-rings {padding:8px 0;grid-template-columns:minmax(64px,90px) minmax(0,1fr);gap:16px}
+.workout-finish.workout-finish-inline {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 0 0;margin:9px 0 0;border-top:1px solid var(--line,#383838)}
+.workout-finish-inline button {width:auto;max-width:100%;font-size:.86rem}
+.workout-finish-inline p {flex:1 1 135px;margin:0;color:var(--muted,#b9b4ad);font-size:.75rem;line-height:1.35}
+.workout-recent {margin:6px 0 16px}
+.workout-recent h2,.workout-weekly-history h2 {margin:0;font-size:1rem}
+.workout-recent .workout-history-list {margin-top:8px}
+.workout-history-list {display:grid;gap:8px}
+.workout-weekly-history {margin:19px 0}
+.workout-weekly-history p:first-of-type {margin:4px 0 10px}
+.workout-history-card {display:block;width:100%;min-height:44px;padding:11px 12px;border:1px solid var(--line,#383838);border-radius:12px;background:#222;color:var(--ink,#f7f3eb);text-align:start}
+.workout-history-card:hover {border-color:#9bd586}
+.workout-history-card:focus-visible {outline:2px solid #9bd586;outline-offset:2px}
+.workout-history-meta {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 7px}
+.workout-history-meta b {font-size:.88rem}
+.workout-history-meta strong {font-variant-numeric:tabular-nums}
+.workout-history-meta small {display:block;margin-top:3px}
+.workout-history-card .workout-activity-rings {grid-template-columns:minmax(42px,62px) minmax(0,1fr)}
+.workout-recent .workout-history-card {padding:8px 10px}
+.workout-recent .workout-history-meta {margin:0}
+.workout-recent-empty,.workout-weekly-empty {color:var(--muted,#b9b4ad);font-size:.83rem;margin:6px 0 0}
+@media(max-width:355px) {
+ .workout-activity-legend li {grid-template-columns:minmax(0,1fr) auto}
+ .workout-activity-legend li small {grid-column:1/-1;text-align:start;margin-top:-3px}
+ .workout-finish-inline button {width:100%}
+}
+@media(forced-colors:active) {
+ .workout-activity-dial .workout-activity-track {stroke:GrayText}
+ .workout-activity-dial .workout-activity-fill {stroke:Highlight}
+}
+
+.workout-history-open {display:block;width:100%;min-height:44px;padding:0;border:0;border-radius:5px;background:none;color:inherit;text-align:start}
+.workout-history-open:focus-visible {outline:2px solid #9bd586;outline-offset:2px}
+.workout-history-open .workout-history-meta {margin:0}
+.workout-history-card .workout-activity-rings {margin-top:6px}
+.workout-weekly-history .workout-history-list {margin-top:8px}

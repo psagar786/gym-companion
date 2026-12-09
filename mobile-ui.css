@@ -105,3 +105,21 @@
 .member-app .calendar-panel .ring.complete.ring-main{background:#ff8d70}
 .member-app .calendar-panel .ring.complete.ring-warmup{background:#f6bd66}
 .member-app .calendar-panel .ring.complete.ring-recovery{background:#83d3a0}
+
+/* Same flat list and spacing for warm-up, lifts, and recovery. */
+.member-app [data-motion-workout] :is(.workout-list,.guided-scroll){display:grid;gap:0;padding-inline:0}
+.member-app [data-motion-workout] :is(.workout-list,.guided-panel) .workout-exercise-row{
+  border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;
+  padding-block:11px;padding-inline:0;align-items:start;min-width:0
+}
+.member-app [data-motion-workout] :is(.workout-list,.guided-panel) .workout-exercise-row:last-child{border-bottom:0}
+.member-app [data-motion-workout] .workout-list{margin-inline:0}
+.member-app [data-motion-workout] .workout-exercise-row .exercise-copy h3{min-height:0;overflow-wrap:anywhere}
+.member-app [data-motion-workout] .workout-exercise-row .choices .pill{font-size:.76rem}
+.site-credit-footer{display:flex;justify-content:center;margin-top:16px;color:var(--muted)}
+.site-credit-footer button{font-size:.78rem;min-height:44px;padding-inline:10px}
+@media(max-width:640px){
+  .member-app [data-motion-workout] .workout-exercise-row .exercise-dose,
+  .member-app [data-motion-workout] .workout-exercise-row .exercise-rest{margin-block:2px}
+  .member-app [data-motion-workout] .workout-exercise-row .choices{row-gap:2px}
+}

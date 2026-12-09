@@ -1,4 +1,4 @@
-import {humanDemoCatalog} from './human-demo-catalog.js?v=motion-20';
+import {humanDemoCatalog} from './human-demo-catalog.js?v=motion-21';
 
 const escape = value=>String(value??'').replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const key = value=>String(value??'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -30,31 +30,18 @@ export function humanDemoCreditsButton() {
  if(!humanDemoCatalog.some(videoReady))return '';
  return '<button type="button" class="link-button" data-human-credits aria-haspopup="dialog">Media credits</button>';
 }
-export function humanDemoMarkup(name,{showPending=false,override=null}={}) {
+export function humanDemoMarkup(name,{override=null}={}) {
  const item=override?{...override,name}:getItem(name);
- const player=showPending?officialPlayer(item):null;
+ const player=officialPlayer(item);
  if(player){
-  const label=escape(item.label||item.name), source=https(item.reference);
+  const label=escape(item.label||item.name);
   return `<section class="card human-demo human-demo-embed${player.portrait?' human-demo-short':player.short?' human-demo-square':''}" data-official-demo data-player="${escape(player.url)}" data-play-options="${escape(player.autoplay)}" data-player-title="${label} exercise video" aria-label="${label} human demonstration">
-   <div class="human-demo-heading"><div><p class="eyebrow">${player.short?'REAL-PERSON SHORT':'REAL-PERSON DEMO'}</p><h2>Watch the movement</h2></div></div>
    <div class="official-player-slot" data-official-slot></div>
-   <p class="muted">${item.referenceNote?escape(item.referenceNote)+' ':''}Video from ${escape(item.referenceLabel||player.name)}.</p>
-   ${source?`<a class="link-button" href="${escape(source)}" target="_blank" rel="noopener noreferrer">Watch at source ↗</a>`:''}
   </section>`;
  }
- if(!videoReady(item)){
-  if(!showPending)return '';
-  const reference=https(item?.reference);
-  if(reference){
-   const title=item.referenceLabel ? `<span class="human-source-label">${escape(item.referenceLabel)}</span>` : '';
-   const guide=item.referenceType==='guide';
-   return `<aside class="human-demo-pending human-demo-source" aria-label="External exercise reference"><div><strong>${guide?'Illustrated source guide.':'Human demo: external video.'}</strong> ${title}<span>${escape(item.referenceNote||'Opens another site. No clip is stored here.')}</span></div><a class="link-button" href="${escape(reference)}" target="_blank" rel="noopener noreferrer">${guide?'View source guide':'Watch at source'} ↗</a></aside>`;
-  }
-  return '<aside class="human-demo-pending" aria-label="Human video availability"><strong>No verified video yet.</strong> Use the movement guide below.</aside>';
- }
+ if(!videoReady(item))return '';
  const label=escape(item.label||item.name);
  return `<section class="card human-demo" data-human-demo data-rep-start="${Number(item.repStart)||0}" data-rep-end="${Number(item.repEnd)||0}" data-video="assets/exercise-demos/${escape(item.file)}" aria-label="${label} human demonstration">
-  <div class="human-demo-heading"><div><p class="eyebrow">REAL-PERSON DEMO</p><h2>Watch the movement</h2></div></div>
   ${item.dualAngle?'<div class="human-angle-labels" aria-hidden="true"><span>Front view</span><span>Angled view</span></div>':''}
   <video controls playsinline muted preload="none" aria-label="${label} exercise video. Front view on the left and angled view on the right."></video>
   <div class="human-demo-chapters" aria-label="Video sections">
@@ -63,6 +50,91 @@ export function humanDemoMarkup(name,{showPending=false,override=null}={}) {
   </div>
   <p class="muted" data-human-status role="status"></p>
  </section>`;
+}
+
+const posePath=/^assets\/exercises\/[\w./-]+\.(?:webp|png|jpe?g)$/i;
+const safePose=value=>typeof value==='string'&&posePath.test(value)&&!value.split('/').some(part=>part==='..'||part==='.');
+const labelFor=phase=>({setup:'Start',start:'Start',move:'End',movement:'End',return:'Return'})[phase];
+const usableCue=cue=>cue&&!/^(?:Execution|Setup instructions|Movement instructions) .*under review/i.test(cue);
+
+export function exerciseIllustrationsMarkup(steps,{name='',allowImages=true}={}) {
+ const groups=new Map();
+ for(const step of steps||[]){
+  if(!labelFor(step?.phase)) continue;
+  const k=step.componentName||'';
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(step);
+ }
+ const html=Array.from(groups,([component,items])=>{
+  const start=items.find(step=>['start','setup'].includes(step.phase));
+  const end=items.find(step=>['movement','move'].includes(step.phase));
+  const paths=allowImages?[start,end].filter(step=>safePose(step?.image)):[];
+  const cues=items.filter(step=>usableCue(step.instruction)).map(step=>`<li><strong>${labelFor(step.phase)}</strong> <span>${escape(step.instruction)}</span></li>`).join('');
+  if(!paths.length&&!cues)return '';
+  const main=paths[0], overlay=paths.length===2&&paths[0].image!==paths[1].image?paths[1]:null;
+  const still=(step,extra='')=>`<img ${extra} src="${escape(step.image)}" alt="${escape(step.alt||`${component||name||'Exercise'} ${labelFor(step.phase).toLowerCase()} position`)}" width="512" height="512" loading="lazy" decoding="async">`;
+  const drawing=main?`<figure class="detail-pose-figure" data-detail-poses><div class="detail-pose-frame">${still(main,'data-detail-pose-start')}${overlay?still(overlay,'data-detail-pose-end aria-hidden="true"'):''}</div>${overlay?'<figcaption><span>Start and end poses</span><button type="button" class="pill" data-toggle-detail-poses hidden>Pause illustration</button></figcaption>':''}</figure>`:'';
+  return `<article class="card detail-illustration-card">${component?`<h3>${escape(component)}</h3>`:''}${drawing}${cues?`<ul class="detail-pose-cues">${cues}</ul>`:''}</article>`;
+ }).filter(Boolean).join('');
+ return html?`<section class="detail-illustrations" aria-label="Movement illustrations and cues"><h2>Movement guide</h2>${html}</section>`:'';
+}
+
+function trackDetailPoses(root){
+ if(!root)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const seen=new WeakSet();
+ const active=new Set();
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.toggleAttribute('data-pose-visible',entry.isIntersecting);
+ },{threshold:0.18}):null;
+ function sync(figure){
+  const first=figure.querySelector('[data-detail-pose-start]');
+  const end=figure.querySelector('[data-detail-pose-end]');
+  const control=figure.querySelector('[data-toggle-detail-poses]');
+  const failed=img=>img?.complete&&img.naturalWidth===0;
+  const loaded=img=>img?.complete&&img.naturalWidth>0;
+  if(failed(first)&&(!end||failed(end))){figure.hidden=true;return;}
+  const endOnly=!!(failed(first)&&loaded(end));
+  figure.toggleAttribute('data-pose-end-only',endOnly);
+  if(!end||!control)return;
+  const ready=!!(loaded(first)&&loaded(end));
+  figure.toggleAttribute('data-pose-ready',ready);
+  const showEndForReader=endOnly||(ready&&reduced.matches&&figure.hasAttribute('data-pose-manual-end'));
+  first.setAttribute('aria-hidden',String(showEndForReader));
+  end.setAttribute('aria-hidden',String(!showEndForReader));
+  control.hidden=!ready;
+  if(!ready)return;
+  control.textContent=reduced.matches?(figure.hasAttribute('data-pose-manual-end')?'Show start pose':'Show end pose'):(figure.hasAttribute('data-pose-paused')?'Play illustration':'Pause illustration');
+ }
+ function scan(){
+  for(const figure of active)if(!root.contains(figure)){observer?.unobserve(figure);active.delete(figure);}
+  for(const figure of root.querySelectorAll('[data-detail-poses]')){
+   if(seen.has(figure)&&active.has(figure))continue;
+   active.add(figure);
+   observer?.observe(figure);
+   if(!observer)figure.setAttribute('data-pose-visible','');
+   if(!seen.has(figure)){
+    seen.add(figure);
+    figure.querySelectorAll('img').forEach(img=>{
+     img.addEventListener('load',()=>sync(figure));
+     img.addEventListener('error',()=>sync(figure));
+    });
+   }
+   sync(figure);
+  }
+ }
+ root.addEventListener('click',event=>{
+  const control=event.target.closest('[data-toggle-detail-poses]');
+  if(!control)return;
+  const figure=control.closest('[data-detail-poses]');
+  if(reduced.matches)figure.toggleAttribute('data-pose-manual-end');
+  else figure.toggleAttribute('data-pose-paused');
+  sync(figure);
+ });
+ reduced.addEventListener('change',()=>{for(const figure of active){figure.removeAttribute('data-pose-manual-end');sync(figure);}});
+ document.addEventListener('visibilitychange',()=>{for(const figure of active)figure.toggleAttribute('data-pose-background',document.hidden);});
+ new MutationObserver(scan).observe(root,{childList:true});
+ scan();
 }
 
 function creditsDialog(){
@@ -103,7 +175,7 @@ function primeVideo(panel){
   video.muted=true;
   video.addEventListener('loadeddata',()=>{panel.querySelector('[data-human-replay]').hidden=false;});
   video.addEventListener('playing',()=>{status.textContent='';});
-  video.addEventListener('error',()=>{status.textContent='This video could not load. The illustrated steps below are still available.';});
+  video.addEventListener('error',()=>{status.textContent='This video could not load.';});
   video.addEventListener('timeupdate',()=>{
    if(!reduce()&&video===activeVideo&&!video.paused&&stop>start&&stop-start<10&&video.currentTime>=stop)video.currentTime=start;
   });
@@ -151,6 +223,7 @@ export function initHumanDemo(){
   syncOfficial();
  };
  if(root)new MutationObserver(onScreen).observe(root,{childList:true});
+ trackDetailPoses(root);
  document.addEventListener('visibilitychange',syncOfficial);
  onScreen();
  document.addEventListener('click',async event=>{

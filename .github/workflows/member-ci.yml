@@ -25,6 +25,9 @@ jobs:
         run: |
           node --check member-app.js
           node --check bootstrap.js
+          node --check human-demo-catalog.js
+          node --check human-exercise-demo.js
+          node --check workout-ui.js
           node --check api/config.js
 
       - name: Validate member release boundary

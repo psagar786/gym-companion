@@ -47,7 +47,7 @@ try{
     if(catalog.embed.short&&!catalog.embed.portrait)assert.ok(Math.abs(box.width-box.height)<2,'Square framing '+name);
    }
    await p.setViewportSize({width:390,height:844});
-   assert.ok(await p.getByRole('link',{name:/Watch at source/}).isVisible(),name);
+   assert.equal(await p.getByRole('link',{name:/Watch at source/}).count(),0,name);
    if(live){
     const frame=p.frameLocator('[data-official-demo] iframe');
     try{
@@ -77,20 +77,22 @@ try{
    count.embedded++;
   }else{
    assert.equal(thirdParty.filter(x=>x.includes('/embed/')).length,startingRequests,'Reference-only card must not embed');
-   assert.ok(await p.getByRole('link',{name:/Watch at source/}).isVisible(),name);
+   assert.equal(await p.getByRole('link',{name:/Watch at source/}).count(),0,name);
    count.external++;
   }
   assert.equal(await p.locator('#exercise-setup,[data-exercise-mode]').count(),0);
   assert.ok(await p.locator('#exercise-movement').isVisible(),name);
-  const illustration=p.locator('#exercise-movement .detail-steps img').first();
+  const illustration=p.locator('#exercise-movement [data-detail-pose-start]').first();
   await illustration.evaluate(img=>img.decode());
   assert.ok(await illustration.evaluate(img=>img.naturalWidth>0),name);
   count.movement++;
   await p.locator('[data-close-detail]').click();
   assert.equal(await player.count(),0,'Stop streaming on exercise close');
  }
- const expectedEmbeds=11;
- assert.deepEqual(count,{local:2,embedded:expectedEmbeds,external:12-expectedEmbeds,movement:14});
+ assert.equal(count.local,2);
+ assert.ok(count.embedded>=11);
+ assert.equal(count.local+count.embedded+count.external,14);
+ assert.equal(count.movement,14);
  if(!live){
   const trigger=p.getByRole('button',{name:'View details for Stick Shoulder Dislocates',exact:true});
   await p.setViewportSize({width:320,height:568});

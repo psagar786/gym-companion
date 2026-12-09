@@ -31,7 +31,7 @@ export function workoutStats(snapshot = {}, progress = {}) {
   return {total, done, percent:percentage(done, total), zones};
 }
 
-export function workoutProgressMarkup(stats) {
+export function workoutProgressMarkup(stats, {actionMarkup=''}={}) {
   const labels = sections.map(({zone,name})=>{
     const part = stats.zones[zone];
     return `<li data-workout-zone="${zone}"><span class="workout-zone-dot" aria-hidden="true"></span><span class="workout-zone-label">${name}</span><strong class="workout-zone-percent">${part.percent}%</strong></li>`;
@@ -44,19 +44,16 @@ export function workoutProgressMarkup(stats) {
     <div class="workout-progress-header"><div><b>Workout progress</b><span data-workout-count>${stats.done} of ${stats.total} exercises done</span></div><strong data-workout-percent>${stats.percent}%</strong></div>
     ${bars ? `<div class="workout-progress-segments" role="progressbar" aria-label="Overall workout completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${stats.percent}" aria-valuetext="${stats.done} of ${stats.total} exercises done">${bars}</div>` : ''}
     <ul class="workout-progress-legend">${labels}</ul>
+    ${actionMarkup}
   </section>`;
 }
 
 export function workoutSummaryMarkup(stats, {saved=false, today=false}={}) {
   const note = saved ? (today ? 'Saved to today’s history on this device.' : 'Saved to workout history on this device.') : 'This workout was not saved to history.';
-  const rings = sections.map(({zone,name})=>{
-    const part = stats.zones[zone];
-    return `<li data-workout-zone="${zone}"><span class="workout-summary-ring${part.total?'':' is-empty'}" style="--workout-fill:${part.percent}%;"><strong>${part.percent}%</strong></span><b>${name}</b><span>${part.total ? `${part.done} of ${part.total} done` : 'None scheduled'}</span></li>`;
-  }).join('');
   return `<div class="workout-summary-content">
     <div class="workout-summary-heading"><h2 id="workout-summary-title">Workout summary</h2><strong data-workout-percent>${stats.percent}%</strong></div>
     <p class="workout-summary-count">${stats.done} of ${stats.total} exercises done</p>
-    <ul class="workout-summary-zones">${rings}</ul>
+    ${workoutRingsMarkup(stats)}
     <p class="workout-summary-note">${note}</p>
     <button type="button" class="button secondary" data-close-workout-summary>Close summary</button>
   </div>`;
@@ -70,4 +67,18 @@ export function workoutNavigator({done=0, total=0}) {
     warmup:blank, main:{total,done:usable,percent:percentage(usable,total)}, recovery:blank,
   }};
   return workoutProgressMarkup(stats);
+}
+
+// Concentric rings share one legend, so names and values stay readable without color.
+export function workoutRingsMarkup(stats) {
+  const order=[sections[1],sections[0],sections[2]];
+  return `<div class="workout-activity-rings"><svg class="workout-activity-dial" viewBox="0 0 78 78" aria-hidden="true" focusable="false">
+    ${order.map(({zone},index)=>{
+      const r=33-index*9, value=stats.zones[zone].percent;
+      return `<circle class="workout-activity-track" cx="39" cy="39" r="${r}"></circle>${value>0?`<circle data-ring-zone="${zone}" class="workout-activity-fill" cx="39" cy="39" r="${r}" pathLength="100" stroke-dasharray="${value} 100" transform="rotate(-90 39 39)"></circle>`:''}`;
+    }).join('')}</svg><ul class="workout-activity-legend">
+    ${order.map(({zone,name})=>{
+      const part=stats.zones[zone];
+      return `<li data-workout-zone="${zone}"><span>${name}</span><strong>${part.percent}%</strong><small>${part.total?`${part.done}/${part.total} done`:'None scheduled'}</small></li>`;
+    }).join('')}</ul></div>`;
 }

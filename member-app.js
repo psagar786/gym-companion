@@ -1,8 +1,8 @@
 import { existingPlan, trainerPlans, getTrainerPlan, getTrainerDays, toTrainerWorkout } from './trainer-plans.js';
 import { mountThumbnailMotion } from './thumbnail-motion.js';
-import { workoutStats, workoutProgressMarkup, workoutSummaryMarkup } from './workout-ui.js?v=motion-20';
+import { workoutStats, workoutProgressMarkup, workoutSummaryMarkup, workoutRingsMarkup } from './workout-ui.js?v=motion-21';
 import { readLocalWorkout, writeLocalWorkout, readWorkoutPlanSelection, writeWorkoutPlanSelection } from './workout-store.js';
-import { initHumanDemo, humanDemoMarkup, humanDemoCreditsButton } from './human-exercise-demo.js?v=motion-20';
+import { initHumanDemo, humanDemoMarkup, humanDemoCreditsButton, exerciseIllustrationsMarkup } from './human-exercise-demo.js?v=motion-21';
 
 const routine = window.GYM_COMPANION_ROUTINE || [];
 const v5Routine = window.GYM_COMPANION_V5_ROUTINE || [];
@@ -176,7 +176,7 @@ function notice() { return state.message ? `<p class="notice">${escapeHtml(state
 function banner() { return ''; }
 function header() {
  const options=[existingPlan,...trainerPlans].map(({id,label})=>`<option value="${id}"${state.planId===id?' selected':''}>${escapeHtml(label)}</option>`).join('');
- return `<header class="workout-header"><div class="topbar">${logo}<span class="version-badge">V${RELEASE_VERSION}</span><div class="topbar-actions"><button class="pill" data-screen="plan">My plan</button><button class="avatar" data-screen="profile" aria-label="Open progress">◷</button></div></div><label class="workout-plan-switch"><span>Workout plan</span><select data-workout-plan>${options}</select></label></header>`;
+ return `<header class="workout-header"><div class="topbar">${logo}<span class="version-badge">V${RELEASE_VERSION}</span><div class="topbar-actions"><button class="avatar" data-screen="profile" aria-label="Open progress">◷</button></div></div><label class="workout-plan-switch"><span>Workout plan</span><select data-workout-plan>${options}</select></label></header>`;
 }
 
 function biweeklyReadiness() {
@@ -395,9 +395,6 @@ function applyMemberPresentation() {
     }
     const optionalNote=document.querySelector('.optional-picker .muted');
     if (optionalNote) optionalNote.textContent='Only compatible options for this day are shown.';
-  }
-  if (state.screen==='profile') {
-    const sessions=visibleSessions(); document.querySelectorAll('.history-button').forEach((row,index)=>{ const presentation=memberSnapshotPresentation(sessions[index]); const label=row.querySelector('b'); if(label) label.textContent=presentation.focusLabel; });
   }
 }
 function habitCompleteCount() { return Object.values(state.habitLog || {}).filter(Boolean).length; }
@@ -640,7 +637,7 @@ function calendarMarkup(compact=false) {
 function renderTrainerHome(){
  const trainer=getTrainerPlan(state.planId), days=getTrainerDays(state.planId).slice().sort((a,b)=>scheduledDate(a.dayIndex)-scheduledDate(b.dayIndex));
  const names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
- app.innerHTML=`<main class="shell">${header()}${notice()}<section class="home-hero home-hero-clean"><p class="eyebrow">TRAINER PLAN</p><h1>${escapeHtml(trainer.label)}</h1></section>${days.length?`<section class="day-grid">${days.map(day=>`<button class="day-card" data-day="${day.dayIndex}" data-screen="workout"><b>${escapeHtml(day.label||names[day.dayIndex])}</b><span>${escapeHtml(day.focus||'Workout')}</span></button>`).join('')}</section>${calendarMarkup(true)}`:`<section class="card trainer-empty" data-trainer-plan-empty><h2>Waiting for your trainer’s list</h2><p>This slot is ready for your exercises. Your existing plan and progress stay separate.</p><button type="button" class="pill" data-existing-plan>Back to existing plan</button></section>`}</main>`;
+ app.innerHTML=`<main class="shell">${header()}${notice()}<section class="home-hero home-hero-clean"><p class="eyebrow">TRAINER PLAN</p><h1>${escapeHtml(trainer.label)}</h1></section>${days.length?`<section class="day-grid">${days.map(day=>`<button class="day-card" data-day="${day.dayIndex}" data-screen="workout"><b>${escapeHtml(day.label||names[day.dayIndex])}</b><span>${escapeHtml(day.focus||'Workout')}</span></button>`).join('')}</section>${calendarMarkup(true)}`:`<section class="card trainer-empty" data-trainer-plan-empty><h2>Waiting for your trainer’s list</h2><p>This slot is ready for your exercises. Your existing plan and progress stay separate.</p><button type="button" class="pill" data-existing-plan>Back to existing plan</button></section>`}<footer class="site-credit-footer">${humanDemoCreditsButton()}</footer></main>`;
 }
 function renderHome() {
   if(getTrainerPlan(state.planId))return renderTrainerHome();
@@ -649,7 +646,7 @@ function renderHome() {
   const tier=tierDefaults[state.preferences.tier]?.label||'Intermediate';
   const weekday=new Date().getDay(), todayIndex=weekday>=1&&weekday<=6?weekday-1:-1;
   const upcoming=routine.map((fallback,index)=>({fallback,index,date:scheduledDate(index)})).sort((a,b)=>a.date-b.date);
-  app.innerHTML = `<main class="shell">${header()}${banner()}${notice()}<section class="home-hero home-hero-clean"><p class="eyebrow">${dayName}</p><h1>Your weekly training</h1><p>${escapeHtml(selectedTemplate)} · ${escapeHtml(tier)}</p></section><section class="section-title"><div><h2>Upcoming workouts</h2></div></section><section class="day-grid">${upcoming.map(({fallback,index,date}) => { const plan=displayPlan(index), presentation=memberDayPresentation(index,plan), isToday=index===todayIndex; return `<button class="day-card ${isToday?'is-today':''}" data-day="${index}" data-screen="workout" ${isToday?'aria-current="date"':''}><span class="day-card-heading"><b>${escapeHtml(fallback.day)}</b><time datetime="${iso(date)}">${date.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</time>${isToday?'<span class="today-badge">Today</span>':''}</span><span>${escapeHtml(presentation.focusLabel)}</span></button>`; }).join('')}</section>${calendarMarkup(true)}</main>`;
+  app.innerHTML = `<main class="shell">${header()}${banner()}${notice()}<section class="home-hero home-hero-clean"><p class="eyebrow">${dayName}</p><h1>Your weekly training</h1><p>${escapeHtml(selectedTemplate)} · ${escapeHtml(tier)}</p></section><section class="section-title"><div><h2>Upcoming workouts</h2></div></section><section class="day-grid">${upcoming.map(({fallback,index,date}) => { const plan=displayPlan(index), presentation=memberDayPresentation(index,plan), isToday=index===todayIndex; return `<button class="day-card ${isToday?'is-today':''}" data-day="${index}" data-screen="workout" ${isToday?'aria-current="date"':''}><span class="day-card-heading"><b>${escapeHtml(fallback.day)}</b><time datetime="${iso(date)}">${date.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</time>${isToday?'<span class="today-badge">Today</span>':''}</span><span>${escapeHtml(presentation.focusLabel)}</span></button>`; }).join('')}</section>${calendarMarkup(true)}<footer class="site-credit-footer">${humanDemoCreditsButton()}</footer></main>`;
 }
 function renderArtworkReview() {
   const movements=(biweeklyArtwork.movements||[]).filter(item=>item.artworkStatus==='complete').sort((a,b)=>a.name.localeCompare(b.name));
@@ -666,7 +663,7 @@ function guided(title, items, checks, key, options=[]) {
   const cards=list=>list.map((raw,index)=>{
     const name=String(raw.title||raw.name||'');
     if(/^no\s+cardio\b/i.test(name.trim()))return '<p class="guided-rest-note"><b>No cardio scheduled.</b> This does not count toward completion.</p>';
-    const item=prescribeExercise({...raw,name:raw.title||raw.name,scheme:raw.scheme||raw.duration,prescriptions:raw.prescriptions});const prescription=item.tierPrescription||tierPrescription(item);const sourceIndex=items.indexOf(raw);return `<article class="exercise guided-exercise"><button type="button" class="visual-button" data-detail-key="${escapeHtml(detailLinkKey(item))}" aria-label="View details for ${escapeHtml(item.name||'exercise')}">${imageMarkup(item,'visual')}</button><div class="exercise-copy"><label class="check card-done"><input type="checkbox" data-check="${key}" data-index="${sourceIndex}" ${checks?.[sourceIndex]?'checked':''}><span>${checks?.[sourceIndex]?'✓ Done':'Done'}</span></label><h3>${escapeHtml(item.name)}</h3><p class="exercise-dose">${escapeHtml(prescription.displayDose)}</p><p class="exercise-rest">${escapeHtml(prescription.displayRest)}</p><button class="link-button detail-button" data-detail-key="${escapeHtml(detailLinkKey(item))}">Details →</button></div></article>`;}).join('');
+    const item=prescribeExercise({...raw,name:raw.title||raw.name,scheme:raw.scheme||raw.duration,prescriptions:raw.prescriptions});const prescription=item.tierPrescription||tierPrescription(item);const sourceIndex=items.indexOf(raw);return `<article class="exercise workout-exercise-row guided-exercise"><button type="button" class="visual-button" data-detail-key="${escapeHtml(detailLinkKey(item))}" aria-label="View details for ${escapeHtml(item.name||'exercise')}">${imageMarkup(item,'visual')}</button><div class="exercise-copy"><label class="check card-done"><input type="checkbox" data-check="${key}" data-index="${sourceIndex}" ${checks?.[sourceIndex]?'checked':''}><span>${checks?.[sourceIndex]?'✓ Done':'Done'}</span></label><h3>${escapeHtml(item.name)}</h3><p class="exercise-dose">${escapeHtml(prescription.displayDose)}</p><p class="exercise-rest">${escapeHtml(prescription.displayRest)}</p><button class="link-button detail-button" data-detail-key="${escapeHtml(detailLinkKey(item))}">Details →</button></div></article>`;}).join('');
   const body=`<div class="guided-scroll" role="region" aria-label="${escapeHtml(title)} exercises">${cards(items)}</div>`;
   const heading=`<span><h2>${title}</h2>${isTendon?'<small>Optional</small>':''}</span>${isTendon?'<span class="guided-chevron" aria-hidden="true">⌄</span>':''}`;
   return isTendon?`<details class="guided-panel guided-tendon"><summary>${heading}</summary>${body}</details>`:`<section class="guided-panel guided-required"><div class="guided-heading">${heading}</div>${body}</section>`;
@@ -686,7 +683,7 @@ async function addGuidedExtra(panel, exerciseId) {
 }
 function renderWorkout() {
   state.detailTargets=new Map();
-  const plan=displayPlan(state.dayIndex); if(!plan){ app.innerHTML=`<main class="shell">${header()}${banner()}<button class="link-button" data-screen="plan">Set up my plan</button><section class="card empty-state"><h1>No plan assigned</h1><p>Choose your split and level to create your future workouts.</p></section></main>`; return; }
+  const plan=displayPlan(state.dayIndex); if(!plan){ app.innerHTML=`<main class="shell">${header()}${banner()}<button class="link-button" data-screen="home">‹ All days</button><section class="card empty-state"><h1>No workout scheduled</h1><p>Choose a day from your workout plan.</p></section></main>`; return; }
   const date=iso(scheduledDate(state.dayIndex)), saved=sessionForDate(date), savedSnapshot=saved?.plan_snapshot;
   const savedUsable=getTrainerPlan(state.planId)?Boolean(savedSnapshot?.slots?.length):Boolean(savedSnapshot?.slots?.length>=planSlots(plan).length);
   // Only scheduled work is visible/counts. Keep historic additions in storage and don't change their indices.
@@ -694,7 +691,7 @@ function renderWorkout() {
   const progress=saved?.progress||emptyProgress();
   const stats=workoutStats(snap,progress),today=date===iso(new Date());
   state.visibleWorkout={date,snap};
-  const renderExercise=(slot,index,extra=false)=>{ const hasChoice=Object.prototype.hasOwnProperty.call(progress.choices||{},index); const choice=extra?0:(hasChoice?Number(progress.choices[index]):(plan.defaultChoice||0)), raw=choice===2&&slot.third?slot.third:choice===1&&slot.alternative?slot.alternative:slot.exercise, exercise=prescribeExercise(raw), prescription=exercise?.tierPrescription||tierPrescription(exercise); return `<article class="card exercise"><button type="button" class="visual-button" data-detail-key="${escapeHtml(detailLinkKey(exercise))}" aria-label="View details for ${escapeHtml(exercise?.name||'exercise')}">${imageMarkup(exercise,'visual')}</button><div class="exercise-copy"><label class="check card-done"><input type="checkbox" data-check="${extra?'extras':'slots'}" data-index="${index}" ${extra?progress.extras?.[index]?'checked':'':progress.slots?.[index]?'checked':''}><span>${(extra?progress.extras?.[index]:progress.slots?.[index])?'✓ Done':'Done'}</span></label><h3>${escapeHtml(exercise?.name||'Exercise')}</h3><p class="exercise-dose">${escapeHtml(prescription.displayDose)}</p><p class="exercise-rest">${escapeHtml(prescription.displayRest)}</p>${prescription.trainingMethod?`<span class="technique-badge">${escapeHtml(prescription.trainingMethod)}</span>`:''}<button class="link-button detail-button" data-detail-key="${escapeHtml(detailLinkKey(exercise))}">Details →</button>${!extra&&(slot.alternative||slot.third)?`<div class="choices"><button class="pill choice ${choice===0?'selected':''}" data-choice="${index}" data-choice-index="0" aria-pressed="${choice===0}">Main</button>${slot.alternative?`<button class="pill choice ${choice===1?'selected':''}" data-choice="${index}" data-choice-index="1" aria-pressed="${choice===1}">Alternative</button>`:''}${slot.third?`<button class="pill choice ${choice===2?'selected':''}" data-choice="${index}" data-choice-index="2" aria-pressed="${choice===2}">Option 2</button>`:''}</div>`:''}</div></article>`; };
+  const renderExercise=(slot,index,extra=false)=>{ const hasChoice=Object.prototype.hasOwnProperty.call(progress.choices||{},index); const choice=extra?0:(hasChoice?Number(progress.choices[index]):(plan.defaultChoice||0)), raw=choice===2&&slot.third?slot.third:choice===1&&slot.alternative?slot.alternative:slot.exercise, exercise=prescribeExercise(raw), prescription=exercise?.tierPrescription||tierPrescription(exercise); return `<article class="exercise workout-exercise-row"><button type="button" class="visual-button" data-detail-key="${escapeHtml(detailLinkKey(exercise))}" aria-label="View details for ${escapeHtml(exercise?.name||'exercise')}">${imageMarkup(exercise,'visual')}</button><div class="exercise-copy"><label class="check card-done"><input type="checkbox" data-check="${extra?'extras':'slots'}" data-index="${index}" ${extra?progress.extras?.[index]?'checked':'':progress.slots?.[index]?'checked':''}><span>${(extra?progress.extras?.[index]:progress.slots?.[index])?'✓ Done':'Done'}</span></label><h3>${escapeHtml(exercise?.name||'Exercise')}</h3><p class="exercise-dose">${escapeHtml(prescription.displayDose)}</p><p class="exercise-rest">${escapeHtml(prescription.displayRest)}</p>${prescription.trainingMethod?`<span class="technique-badge">${escapeHtml(prescription.trainingMethod)}</span>`:''}<button class="link-button detail-button" data-detail-key="${escapeHtml(detailLinkKey(exercise))}">Details →</button>${!extra&&(slot.alternative||slot.third)?`<div class="choices"><button class="pill choice ${choice===0?'selected':''}" data-choice="${index}" data-choice-index="0" aria-pressed="${choice===0}">Main</button>${slot.alternative?`<button class="pill choice ${choice===1?'selected':''}" data-choice="${index}" data-choice-index="1" aria-pressed="${choice===1}">Alternative</button>`:''}${slot.third?`<button class="pill choice ${choice===2?'selected':''}" data-choice="${index}" data-choice-index="2" aria-pressed="${choice===2}">Option 2</button>`:''}</div>`:''}</div></article>`; };
   const reviewCopy=state.dayIndex===0&&effectiveTemplateKey()==='periodized-abc'
     ? 'Monday’s periodized-v3 Start and Movement artwork is loaded in this local preview. Semantic review remains open before wider rollout.'
     : 'Week cards use only exact approved artwork. Artwork still under review remains outside active rollout; no unrelated image is used.';
@@ -702,20 +699,23 @@ function renderWorkout() {
   // remains available only when an explicit QA query is present.
   const qaMode=new URLSearchParams(location.search).get('qa');
   const reviewPreview=biweeklyPreviewMode()&&qaMode?`<aside class="preview-banner artwork-preview-notice"><b>Bi-Weekly review preview</b><span>${escapeHtml(plan.weekKey)} · ${reviewCopy}</span></aside>`:'';
-  app.innerHTML=`<main class="shell" data-motion-workout>${header()}${banner()}${notice()}${reviewPreview}<div class="workout-top-actions"><button type="button" class="workout-text-action" data-screen="home">‹ All days</button><button type="button" class="workout-text-action" data-clear-session="${date}" ${canUndoClear(date)?'hidden':''}>${today?'Clear today’s checkmarks':'Clear checkmarks'}</button><button type="button" class="workout-text-action" data-undo-clear ${canUndoClear(date)?'':'hidden'}>Undo clear</button><span class="workout-visually-hidden" role="status" data-clear-status></span></div><section class="detail-head"><div><p class="eyebrow">${scheduledDate(state.dayIndex).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p><h1>${escapeHtml(snap.focus)}</h1><p>${escapeHtml(tierDefaults[state.preferences.tier]?.label||'Intermediate')}</p></div><button type="button" class="workout-text-action" data-toggle-thumbnail-motion hidden>Pause thumbnails</button></section><div data-workout-progress>${workoutProgressMarkup(stats)}</div><section id="workout-section-warmup">${guided('Warm-up',snap.warmup,progress.warmup,'warmup')}</section>${snap.tendon?.length?guided('Tendon preparation',snap.tendon,progress.tendon,'tendon'):''}<section id="workout-section-main" class="section-title"><div><p class="eyebrow">MAIN WORKOUT</p><h2>Your exercises</h2></div></section><section class="workout-list">${snap.slots.map((slot,index)=>renderExercise(slot,index)).join('')}</section><section id="workout-section-recovery">${guided('Post-workout recovery',snap.recovery,progress.recovery,'recovery')}</section><section class="workout-finish"><button type="button" class="button" data-finish-workout ${stats.done?'':'disabled'}>${finishLabel(today,saved?.finalized_at)}</button><p data-workout-finish-note>${finishNote(stats,saved?.finalized_at)}</p></section></main>`;
+  app.innerHTML=`<main class="shell" data-motion-workout>${header()}${banner()}${notice()}${reviewPreview}<div class="workout-top-actions"><button type="button" class="workout-text-action" data-screen="home">‹ All days</button><button type="button" class="workout-text-action" data-clear-session="${date}" ${canUndoClear(date)?'hidden':''}>${today?'Clear today’s checkmarks':'Clear checkmarks'}</button><button type="button" class="workout-text-action" data-undo-clear ${canUndoClear(date)?'':'hidden'}>Undo clear</button><span class="workout-visually-hidden" role="status" data-clear-status></span></div><section class="detail-head"><div><p class="eyebrow">${scheduledDate(state.dayIndex).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p><h1>${escapeHtml(snap.focus)}</h1><p>${escapeHtml(tierDefaults[state.preferences.tier]?.label||'Intermediate')}</p></div><button type="button" class="workout-text-action" data-toggle-thumbnail-motion hidden>Pause thumbnails</button></section><div data-workout-progress>${workoutProgressMarkup(stats,{actionMarkup:finishMarkup(stats,today,saved)})}</div><section id="workout-section-warmup">${guided('Warm-up',snap.warmup,progress.warmup,'warmup')}</section>${snap.tendon?.length?guided('Tendon preparation',snap.tendon,progress.tendon,'tendon'):''}<section id="workout-section-main" class="section-title"><div><p class="eyebrow">MAIN WORKOUT</p><h2>Your exercises</h2></div></section><section class="workout-list">${snap.slots.map((slot,index)=>renderExercise(slot,index)).join('')}</section><section id="workout-section-recovery">${guided('Post-workout recovery',snap.recovery,progress.recovery,'recovery')}</section><div data-recent-workout-region>${recentWorkoutMarkup(date)}</div></main>`;
   mountThumbnailMotion(app,state.detailTargets,true);
 }
-function finishLabel(today,finalized){
- return finalized?'Review saved result':today?'Mark today’s workout complete':'Mark this workout complete';
+function finishLabel(today,session){
+ return session?.completion_dirty?'Save updated result':session?.finalized_at?'Review saved result':today?'Mark today’s workout complete':'Mark this workout complete';
 }
-function finishNote(stats,finalized){
- return !stats.done?'Check off at least one exercise to save your session.':finalized?'Your result is saved in this browser.':'You can save a partial workout. Unchecked exercises stay incomplete.';
+function finishNote(stats,session){
+ return !stats.done?'Check off at least one exercise to save your session.':session?.completion_dirty?'Your checks are kept in this browser. Save the updated result when ready.':session?.finalized_at?'Your result is saved in this browser.':'You can save a partial workout. Unchecked exercises stay incomplete.';
+}
+function finishMarkup(stats,today,session){
+ return `<section class="workout-finish workout-finish-inline" aria-label="Save workout result"><button type="button" class="button" data-finish-workout ${stats.done?'':'disabled'}>${finishLabel(today,session)}</button><p data-workout-finish-note>${finishNote(stats,session)}</p></section>`;
 }
 function refreshWorkoutProgress(){
  const view=state.visibleWorkout, host=app.querySelector('[data-workout-progress]');
  if(state.screen!=='workout'||!view||!host)return;
  const saved=sessionForDate(view.date), stats=workoutStats(view.snap,saved?.progress),today=view.date===iso(new Date());
- // Preserve scroll, focus, guided disclosure state and decoded thumbnails when a check changes.
+ // Preserve focus, scroll, disclosure state and decoded thumbnails while checking off.
  const percent=host.querySelector('[data-workout-percent]'),count=host.querySelector('[data-workout-count]');
  if(percent)percent.textContent=stats.percent+'%';
  if(count)count.textContent=`${stats.done} of ${stats.total} exercises done`;
@@ -727,16 +727,18 @@ function refreshWorkoutProgress(){
   const label=host.querySelector(`[data-workout-zone="${zone}"] .workout-zone-percent`);
   if(label)label.textContent=part.percent+'%';
  }
- const finish=app.querySelector('[data-finish-workout]'), note=app.querySelector('[data-workout-finish-note]');
- finish.disabled=!stats.done;finish.textContent=finishLabel(today,saved?.finalized_at);
- note.textContent=finishNote(stats,saved?.finalized_at);
+ const finish=host.querySelector('[data-finish-workout]'), note=host.querySelector('[data-workout-finish-note]');
+ if(finish){finish.disabled=!stats.done;finish.textContent=finishLabel(today,saved);}
+ if(note)note.textContent=finishNote(stats,saved);
+ const recent=app.querySelector('[data-recent-workout-region]');
+ if(recent){const fresh=recentWorkoutMarkup(view.date);if(recent.dataset.markup!==fresh){recent.innerHTML=fresh;recent.dataset.markup=fresh;}}
 }
 function openWorkoutSummary(opener){
  const view=state.visibleWorkout;
- if(state.screen!=='workout'||!view)return;
+ if(state.screen!=='workout'||!view||document.querySelector('dialog[data-workout-summary]'))return;
  const stored=sessionForDate(view.date), stats=workoutStats(view.snap,stored?.progress);
  if(!stored||!stats.done)return;
- if(!stored.finalized_at)persistSession({...stored,finalized_at:new Date().toISOString()});
+ if(!stored.finalized_at||stored.completion_dirty)persistSession({...stored,finalized_at:new Date().toISOString(),completion_dirty:false});
  refreshWorkoutProgress();
  const dialog=document.createElement('dialog');
  dialog.className='workout-summary-dialog';
@@ -750,11 +752,18 @@ function openWorkoutSummary(opener){
 }
 
 function renderDetail() {
-  const item=detailRecord(prescribeExercise(state.detailItem||{})), prescription=item.tierPrescription||tierPrescription(item), review=item.equipmentStatus==='Review before use';
-  const compound=!!item.artworkComponents?.length;
-  const steps=(item.detailSteps||[]).filter(step=>['movement','move'].includes(step.phase));
-  app.innerHTML=`<main class="shell exercise-detail-screen"><button class="link-button" data-close-detail>‹ Back to workout</button><section class="detail-hero"><p class="eyebrow">EXERCISE GUIDE · ${escapeHtml(tierDefaults[state.preferences.tier]?.label||'Intermediate')}</p><h1>${escapeHtml(item.name)}</h1>${review?'<span class="equipment-review">Review before use</span>':''}</section><section class="dose-card"><span><b>${escapeHtml(prescription.sets||'—')}</b><small>Sets</small></span><span><b>${escapeHtml(prescription.duration||prescription.reps||'—')}</b><small>${doseMetricLabel(prescription)}</small></span><span><b>${escapeHtml(prescription.rest||'As needed')}</b><small>Rest</small></span></section>${compound?'<p class="muted">Combined prescription · both components below. One completion control is retained.</p>':''}<section id="exercise-movement" aria-label="Movement">${humanDemoMarkup(item.name,{showPending:!/^no cardio\b/i.test(item.name),override:item.workoutRole==='trainer'?item.media:null})}<section class="detail-steps">${steps.map((step,index)=>`<article class="card detail-step"><div class="detail-phase-image">${imageMarkup({name:step.componentName||item.name,imageSet:{move:step.image},alt:step.alt,artworkStatus:item.artworkStatus},'visual detail-visual',{priority:index===0,retry:true})}</div><div>${step.componentName?`<h2 class="compound-component-name">${escapeHtml(step.componentName)}</h2>`:''}<span class="step-label">${index+1}</span><span class="phase-name">${escapeHtml(step.label||(['Start','Movement'][index]))}</span><p>${escapeHtml(step.instruction)}</p></div></article>`).join('')}</section><section class="card detail-copy"><p><b>How to progress</b><br>${escapeHtml(compound?progressionFor(item):prescription.progression)}</p>${compound?item.artworkComponents.map(component=>`<p><b>${escapeHtml(component.name)}</b><br>${escapeHtml(window.GYM_COMPANION_ABAC_CONTENT.progression[component.progressionType]||'Keep the prescribed workload until this movement is reviewed.')}</p>`).join(''):''}<p class="safety-line"><b>Safety</b><br>${escapeHtml(item.safetyCue||'Stop for sharp pain, dizziness, or unusual breathlessness.')}</p>${item.videoUrl?`<a class="button secondary video-link" href="${escapeHtml(item.videoUrl)}" target="_blank" rel="noreferrer">Watch demonstration ↗</a>`:''}</section></section><footer class="exercise-source-footer">${humanDemoCreditsButton()}</footer></main>`;
+ const item=detailRecord(prescribeExercise(state.detailItem||{})), prescription=item.tierPrescription||tierPrescription(item);
+ const review=item.equipmentStatus==='Review before use';
+ const movement=exerciseIllustrationsMarkup(item.detailSteps,{name:item.name,allowImages:!review&&item.artworkStatus!=='pending'});
+ app.innerHTML=`<main class="shell exercise-detail-screen"><button class="link-button" data-close-detail>‹ Back to workout</button><section class="detail-hero"><p class="eyebrow">EXERCISE GUIDE · ${escapeHtml(tierDefaults[state.preferences.tier]?.label||'Intermediate')}</p><h1>${escapeHtml(item.name)}</h1>${review?'<span class="equipment-review">Review before use</span>':''}</section>
+ <section class="dose-card"><span><b>${escapeHtml(prescription.sets||'—')}</b><small>Sets</small></span><span><b>${escapeHtml(prescription.duration||prescription.reps||'—')}</b><small>${doseMetricLabel(prescription)}</small></span><span><b>${escapeHtml(prescription.rest||'As needed')}</b><small>Rest</small></span></section>
+ <section id="exercise-movement" aria-label="Movement">
+ ${humanDemoMarkup(item.name,{override:item.workoutRole==='trainer'?item.media:null})}
+ ${movement}
+ <p class="safety-line detail-safety"><b>Safety</b><br>${escapeHtml(item.safetyCue||'Stop for sharp pain, dizziness, or unusual breathlessness.')}</p>
+ </section></main>`;
 }
+
 function tierPreviewMarkup(tier) { const level=tierDefaults[tier]||tierDefaults.intermediate, examples={beginner:['2–3 sets','10–15 reps','3 RIR','60–90 sec rest'],intermediate:['3 sets','6–15 reps','1–2 RIR','60–120 sec rest'],expert:['3–4 sets','5–15 reps','~1 RIR','60–150 sec rest']}[tier]||[]; return `<div class="tier-preview"><p class="eyebrow">${escapeHtml(level.label)} PRESCRIPTION</p><h3>${escapeHtml(level.summary)}</h3><div class="tier-metrics">${examples.map(value=>`<span>${escapeHtml(value)}</span>`).join('')}</div><p><b>Tempo:</b> ${escapeHtml(level.tempo)} · <b>Progression:</b> ${escapeHtml(level.progression)}</p></div>`; }
 function futurePlanPreviewMarkup(templateKey,tier){
   const template=training.templates[templateKey]||training.templates.v5ppl;
@@ -788,12 +797,37 @@ function renderHistory(){
  }).join('')}</ul></section>`:'';
  app.innerHTML=`<main class="shell secondary-screen history-screen">${header()}${notice()}<button class="link-button" data-screen="profile">‹ Progress</button><section class="section-title"><div><p class="eyebrow"><time datetime="${state.historyDate}">${prettyDate(state.historyDate,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</time></p><h1>${escapeHtml(memberSnapshotPresentation(session).focusLabel)}</h1></div></section>${workoutProgressMarkup(stats)}${group('Main exercises',(snap.slots||[]).map(selected),progress.slots)}${group('Warm-up',snap.warmup||[],progress.warmup)}${group('Recovery',snap.recovery||[],progress.recovery)}</main>`;
 }
+function daysBefore(value,offset){
+ const d=new Date(value+'T12:00:00');
+ d.setDate(d.getDate()-offset);
+ return iso(d);
+}
+function datedWorkout(date){
+ const session=calendarSessionForDate(date);
+ return session&&workoutStats(session.plan_snapshot,session.progress).done>0?session:null;
+}
+function workoutHistoryCard(session,{rings=true}={}){
+ const date=session.session_date, stats=workoutStats(session.plan_snapshot,session.progress);
+ const label=memberSnapshotPresentation(session).focusLabel;
+ const status=session.completion_dirty?'Edited · save again':session.finalized_at?'Saved':'In progress';
+ return `<article class="workout-history-card"><button type="button" class="workout-history-open" data-history-date="${escapeHtml(date)}"><span class="workout-history-meta"><span><b>${escapeHtml(label)}</b><small><time datetime="${escapeHtml(date)}">${prettyDate(date)}</time> · ${status}</small></span><strong>${stats.percent}% <span aria-hidden="true">›</span></strong></span></button>${rings?workoutRingsMarkup(stats):''}</article>`;
+}
+function recentWorkoutMarkup(date){
+ const today=iso(new Date());
+ const end=date>today?today:date;
+ const sessions=Array.from({length:3},(_,i)=>datedWorkout(daysBefore(end,i))).filter(session=>session&&(session.session_date!==date||session.finalized_at));
+ return `<section class="workout-recent" data-recent-workouts aria-label="Three-day workout summary"><h2>Three-day workout summary</h2>${sessions.length?`<div class="workout-history-list">${sessions.map(session=>workoutHistoryCard(session)).join('')}</div>`:'<p class="workout-recent-empty">No workouts logged in this three-day window.</p>'}</section>`;
+}
+function lastWeekMarkup(){
+ const monday=mondayIso(), start=daysBefore(monday,7), end=daysBefore(monday,1);
+ const sessions=Array.from({length:7},(_,i)=>datedWorkout(daysBefore(monday,7-i))).filter(Boolean);
+ const range=`${prettyDate(start,{month:'short',day:'numeric'})} to ${prettyDate(end,{month:'short',day:'numeric'})}`;
+ return `<section class="workout-weekly-history" data-last-week-workouts aria-label="Last week day by day"><h2>Last week, day by day</h2><p class="muted">${range}</p>${sessions.length?`<div class="workout-history-list">${sessions.map(session=>workoutHistoryCard(session)).join('')}</div>`:'<p class="workout-weekly-empty">No workouts were logged for this plan last week.</p>'}</section>`;
+}
 function renderProfile(){
- const sessions=visibleSessions();
- app.innerHTML=`<main class="shell secondary-screen profile-screen">${header()}${notice()}<button class="link-button" data-screen="home">‹ Home</button><section class="section-title"><div><h1>Your progress</h1><p>Saved in this browser.</p></div><button class="pill" data-screen="habits">Today’s habits</button></section><section class="section-title recent-heading"><div><h2>Recent sessions</h2></div></section><section class="history-list">${sessions.length?sessions.map(session=>{
- const stats=workoutStats(session.plan_snapshot,session.progress);
- return `<button class="card history-row history-button" data-history-date="${escapeHtml(session.session_date)}"><div><b>${escapeHtml(session.plan_snapshot?.focus||'Workout')}</b><small><time datetime="${escapeHtml(session.session_date)}">${prettyDate(session.session_date)}</time> · ${session.finalized_at?'Saved':'In progress'}</small></div><strong class="history-percent">${stats.percent}% <span aria-hidden="true">›</span></strong></button>`;
- }).join(''):'<article class="card empty">Your checked exercises will appear here.</article>'}</section>${calendarMarkup(false)}</main>`;
+ const today=iso(new Date()), thisWeek=mondayIso();
+ const current=Array.from({length:7},(_,i)=>daysBefore(today,i)).filter(date=>date>=thisWeek).map(datedWorkout).filter(Boolean);
+ app.innerHTML=`<main class="shell secondary-screen profile-screen">${header()}${notice()}<button class="link-button" data-screen="home">‹ Home</button><section class="section-title"><div><h1>Your progress</h1><p>Saved in this browser.</p></div></section><section class="workout-weekly-history" data-this-week-workouts aria-label="This week"><h2>This week</h2>${current.length?`<div class="workout-history-list">${current.map(session=>workoutHistoryCard(session)).join('')}</div>`:'<p class="workout-weekly-empty">No workouts logged this week yet.</p>'}</section>${lastWeekMarkup()}${calendarMarkup(false)}</main>`;
 }
 function decoratePlan(){ /* Template labels are rendered with live artwork coverage. */ }
 function render(){ try { if(state.screen!=='detail')state.detailReturn=null; if(new URLSearchParams(location.search).get('qa')==='art-v2') return renderV2PilotGallery(); if(state.screen==='detail') return renderDetail(); if(state.screen==='history'){renderHistory();applyMemberPresentation();return;} if(state.screen==='workout'){renderWorkout();applyMemberPresentation();return;} if(state.screen==='plan'){renderPlan();decoratePlan();applyMemberPresentation();return;} if(state.screen==='artwork') return renderArtworkReview(); if(state.screen==='habits') return renderHabits(); if(state.screen==='profile'){renderProfile();applyMemberPresentation();return;} renderHome();applyMemberPresentation(); } catch(error) { console.error('[Fitness 7] Render error', error); app.innerHTML=`<main class="shell"><div class="notice">Unable to render this screen. Return home and try again.</div><button class="button" data-screen="home">Return home</button></main>`; } }
@@ -812,7 +846,8 @@ async function saveProgress(group,index,value){
  const base=existing||{member_id:state.user.id,session_date:date,day_index:state.dayIndex,source_version:activeSourceVersion(),plan_snapshot:snapshot(displayPlan(state.dayIndex),state.extras.filter(item=>item.day_index===state.dayIndex)),progress:emptyProgress()};
  const progress={...emptyProgress(),...(base.progress||{})};
  progress[group]={...(progress[group]||{}),[index]:value};
- persistSession({...base,progress});
+ const changed=(base.progress?.[group]?.[index]!==value);
+ persistSession({...base,progress,completion_dirty:Boolean(base.completion_dirty||(base.finalized_at&&changed))});
  if(canUndoClear(date)){state.resetUndo=null;renderClearButtons(date);}
 }
 function canUndoClear(date){
@@ -839,7 +874,7 @@ function clearWorkoutCheckmarks(date){
  if(state.screen!=='workout'||state.visibleWorkout?.date!==date)return;
  const session=sessionForDate(date);
  if(!session||!Object.entries(session.progress||{}).some(([key,values])=>key!=='choices'&&hasCheckedValue(values)))return;
- const reset={...session,finalized_at:null,progress:{...emptyProgress(),choices:session.progress?.choices||{}}};
+ const reset={...session,finalized_at:null,completion_dirty:false,progress:{...emptyProgress(),choices:session.progress?.choices||{}}};
  persistSession(reset);
  state.resetUndo={planId:state.planId,session};
  syncWorkoutChecks(reset.progress);

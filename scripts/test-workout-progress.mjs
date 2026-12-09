@@ -52,10 +52,12 @@ try {
  await done('recovery').first().click();
  await assertPercent(percent,75);
 
+ assert.equal(await finish.locator('xpath=ancestor::*[@data-workout-progress]').count(),1);
  await finish.click();
  await summary.waitFor();
  await assertPercent(summary,75);
- assert.equal(await summary.locator('.workout-summary-ring').count(),3);
+ assert.equal(await summary.locator('.workout-activity-track').count(),3);
+ assert.equal(await summary.locator('.workout-activity-fill').count(),3);
  for(const [name,value] of [['warmup',100],['main',83],['recovery',33]]){
   await assertPercent(summary.locator(`[data-workout-zone="${name}"]`),value);
  }
@@ -65,6 +67,30 @@ try {
  await start(2);
  await assertPercent(percent,75);
  assert.match(await finish.innerText(),/review saved result/i);
+ await finish.click();
+ await summary.waitFor();
+ await assertPercent(summary,75);
+ await summary.locator('[data-close-workout-summary]').click();
+
+ const recent=page.locator('[data-recent-workouts]');
+ assert.equal(await recent.locator('[data-history-date="2026-12-09"]').count(),1,'Today’s saved partial result should immediately appear in recent history');
+ await assertPercent(recent,75);
+ assert.equal(await recent.locator('[data-history-date="2026-12-09"]').locator('..').locator('.workout-activity-track').count(),3);
+ const finalStamp=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fitness7-motion-workout-v1')).sessions.find(s=>s.session_date==='2026-12-09')?.finalized_at);
+ const firstStamp=await finalStamp();
+ await page.clock.setFixedTime(new Date('2026-12-09T07:01:00Z'));
+ await done('slots').nth(5).click();
+ await assertPercent(percent,83);
+ assert.match(await finish.innerText(),/save updated result/i);
+ assert.equal(await finalStamp(),firstStamp,'Automatic checklist edits should not change finalization timestamp');
+ await finish.click();
+ await summary.waitFor();
+ await assertPercent(summary,83);
+ assert.notEqual(await finalStamp(),firstStamp);
+ await summary.locator('[data-close-workout-summary]').click();
+ assert.match(await finish.innerText(),/review saved result/i);
+ await done('slots').nth(5).click();
+ await assertPercent(percent,75);
  await finish.click();
  await summary.waitFor();
  await assertPercent(summary,75);
@@ -102,8 +128,37 @@ try {
  await allDays();
  await start(0);
  assert.equal(await done('slots').first().locator('input').isChecked(),true,'Reset affected a different date');
+ await page.evaluate(()=>{
+  const key='fitness7-motion-workout-v1', store=JSON.parse(localStorage.getItem(key));
+  const fixtures=[['2026-12-01',0],['2026-12-03',1],['2026-12-08',1],['2026-12-07',0],['2026-11-24',0],['2026-12-06',0,true]];
+  store.sessions.push(...fixtures.map(([date,day_index,empty])=>({
+   session_date:date,day_index,source_version:'periodized-abc-v1',finalized_at:date+'T12:00:00Z',
+   plan_snapshot:{focus:'Fixture',source_version:'periodized-abc-v1',warmup:[{title:'Warm-up'}],slots:[{exercise:{name:'Main exercise'}}],recovery:[{name:'NO CARDIO'},{name:'Stretch'}]},
+   progress:empty?{recovery:{0:true}}:{slots:{0:true},warmup:{0:true}}
+  })));
+  localStorage.setItem(key,JSON.stringify(store));
+ });
+ await page.reload();
+ await start(2);
+ assert.deepEqual(await page.locator('[data-recent-workouts] [data-history-date]').evaluateAll(els=>els.map(el=>el.dataset.historyDate)),['2026-12-08','2026-12-07']);
+ await allDays();
+ await page.getByRole('button',{name:'Open progress'}).click();
+ const lastWeek=page.locator('[data-last-week-workouts]');
+ await lastWeek.waitFor();
+ assert.deepEqual(await lastWeek.locator('[data-history-date]').evaluateAll(els=>els.map(el=>el.dataset.historyDate)),['2026-12-01','2026-12-03']);
+ assert.equal(await lastWeek.locator('.workout-activity-track').count(),6);
+ assert.match(await lastWeek.innerText(),/67%/);
+ assert.equal(await page.locator('.calendar-panel').count(),1);
+ assert.equal(await page.getByRole('button',{name:/today’s habits/i}).count(),0);
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Progress screen overflow at '+width);
+ }
+ await lastWeek.locator('[data-history-date="2026-12-03"]').click();
+ await page.locator('.history-screen').waitFor();
+ assert.match(await page.locator('[data-workout-percent]').innerText(),/67%/);
  assert.deepEqual(errors,[]);
- console.log('PASS: Wednesday 12 eligible cards, 25% and 75% progress, no jump, saved summary, nonmodal reset and Undo, reset persists, other workout untouched.');
+ console.log('PASS: Wednesday 12 eligible cards, 25% and 75% progress, no jump, saved/edited/resaved summary, three-day and last-week plan-scoped rings, nonmodal reset and Undo, reset persists, other workout untouched.');
 } finally {
  await browser.close();
 }

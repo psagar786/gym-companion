@@ -12,7 +12,9 @@ try {
  const home=()=>page.locator('[data-screen="home"]').first().click();
  for(let day=0;day<6;day++){
   await page.locator('[data-day="'+day+'"]').click();
-  assert.ok(await page.locator('.workout-list article.exercise').count()>=6);
+  assert.ok(await page.locator('.workout-list article.exercise.workout-exercise-row:not(.card)').count()>=6);
+  assert.ok(await page.locator('#workout-section-warmup .workout-exercise-row:not(.card),.guided-required .workout-exercise-row:not(.card)').count()>0);
+  assert.equal(await page.locator('[data-screen="plan"]').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await home();
  }
@@ -29,7 +31,7 @@ try {
  await details.click();
  assert.equal(await page.getByRole('button',{name:'Play pose preview'}).count(),0);
  assert.ok(await page.locator('[data-human-demo] video').isVisible());
- const phase=page.locator('.detail-steps img').first();
+ const phase=page.locator('[data-detail-pose-start]').first();
  const path=await phase.getAttribute('src');
  await page.locator('[data-close-detail]').click();
  const url=new URL(path,page.url()); let failed=false;
@@ -37,9 +39,7 @@ try {
   if(!failed&&!new URL(route.request().url()).searchParams.has('retry')){failed=true;await route.fulfill({status:404,body:'QA only'});}else await route.continue();
  });
  await details.click();
- const retry=page.locator('.detail-steps [data-retry-artwork]:visible').first();
- await retry.click();
- await page.waitForFunction(()=>{const el=document.querySelector('.detail-steps img');return el?.complete&&el.naturalWidth>0&&!el.hidden;});
+ await page.waitForFunction(()=>{const end=document.querySelector('[data-pose-end-only] [data-detail-pose-end]');return end?.complete&&end.naturalWidth>0;});
  assert.equal(failed,true);
  await page.locator('[data-close-detail]').click();
  await page.reload();
@@ -53,12 +53,14 @@ try {
  await page.getByRole('button',{name:'Open progress'}).click();
  await page.getByRole('heading',{name:'Your progress'}).waitFor();
  assert.equal(await page.locator('[data-sign-out]').count(),0);
- await page.locator('[data-screen="habits"]').click();
- const habit=page.locator('[data-habit]').first(); await habit.locator('..').click();
- const habitId=await habit.getAttribute('data-habit');
- assert.equal(await page.evaluate(id=>Object.values(JSON.parse(localStorage.getItem('fitness7-motion-workout-v1')).personal.habitsByDate)[0][id],habitId),true);
+ assert.equal(await page.locator('[data-screen="habits"]').count(),0);
+ await home();
+ await page.getByRole('button',{name:'Media credits'}).click();
+ const credits=page.locator('dialog[open]');
+ await credits.waitFor();
+ assert.match(await credits.innerText(),/DVIDS|Marine Corps/i);
  assert.deepEqual(api,[]); assert.deepEqual(errors,[]);
- console.log('PASS: no login or external requests; six workouts; four viewport sizes; human demo entry, section navigation and artwork retry; progress persists after refresh; history and habit save.');
+ console.log('PASS: no login or external requests; six workouts; four viewport sizes; human demo entry, flat workout rows, start-pose fallback, progress persists after refresh, and central media credits.');
 } finally {
  await browser.close();
 }
