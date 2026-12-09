@@ -12,7 +12,7 @@
 .exercise-detail-screen .detail-pose-frame img { display:block; grid-area:1/1; width:100%; height:100%; object-fit:contain; }
 .exercise-detail-screen [data-detail-pose-end] { opacity:0; }
 .exercise-detail-screen [data-pose-ready] [data-detail-pose-end] { animation:detail-pose-dissolve 2.8s steps(1,end) infinite paused; }
-.exercise-detail-screen [data-pose-ready][data-pose-visible]:not([data-pose-paused]):not([data-pose-background]) [data-detail-pose-end] { animation-play-state:running; }
+.exercise-detail-screen [data-pose-ready][data-pose-visible]:not([data-pose-background]) [data-detail-pose-end] { animation-play-state:running; }
 .exercise-detail-screen [data-pose-end-only] [data-detail-pose-start] { visibility:hidden; }
 .exercise-detail-screen [data-pose-end-only] [data-detail-pose-end] { opacity:1; }
 .exercise-detail-screen .detail-pose-figure figcaption { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.45rem; color:var(--muted); font-size:.88rem; }
@@ -21,7 +21,6 @@
 .exercise-detail-screen .detail-pose-cues { display:grid; gap:.45rem; margin:0; padding:0; list-style:none; }
 .exercise-detail-screen .detail-pose-cues li { display:grid; grid-template-columns:3.1rem 1fr; gap:.5rem; line-height:1.45; overflow-wrap:anywhere; }
 .exercise-detail-screen .detail-pose-cues strong { color:#ffac90; }
-.exercise-detail-screen .detail-safety { margin:.25rem 0 0; line-height:1.5; }
 @keyframes detail-pose-dissolve { 0% { opacity:0; } 50%,100% { opacity:1; } }
 @media(prefers-reduced-motion:reduce){
  .exercise-detail-screen [data-pose-ready] [data-detail-pose-end] { animation:none!important; }

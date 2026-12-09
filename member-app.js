@@ -1,8 +1,8 @@
 import { existingPlan, trainerPlans, getTrainerPlan, getTrainerDays, toTrainerWorkout } from './trainer-plans.js';
 import { mountThumbnailMotion } from './thumbnail-motion.js';
-import { workoutStats, workoutProgressMarkup, workoutSummaryMarkup, workoutRingsMarkup } from './workout-ui.js?v=motion-21';
+import { workoutStats, workoutProgressMarkup, workoutSummaryMarkup, workoutRingsMarkup } from './workout-ui.js?v=motion-22';
 import { readLocalWorkout, writeLocalWorkout, readWorkoutPlanSelection, writeWorkoutPlanSelection } from './workout-store.js';
-import { initHumanDemo, humanDemoMarkup, humanDemoCreditsButton, exerciseIllustrationsMarkup } from './human-exercise-demo.js?v=motion-21';
+import { initHumanDemo, humanDemoMarkup, humanDemoCreditsButton, exerciseIllustrationsMarkup } from './human-exercise-demo.js?v=motion-22';
 
 const routine = window.GYM_COMPANION_ROUTINE || [];
 const v5Routine = window.GYM_COMPANION_V5_ROUTINE || [];
@@ -703,13 +703,13 @@ function renderWorkout() {
   mountThumbnailMotion(app,state.detailTargets,true);
 }
 function finishLabel(today,session){
- return session?.completion_dirty?'Save updated result':session?.finalized_at?'Review saved result':today?'Mark today’s workout complete':'Mark this workout complete';
-}
-function finishNote(stats,session){
- return !stats.done?'Check off at least one exercise to save your session.':session?.completion_dirty?'Your checks are kept in this browser. Save the updated result when ready.':session?.finalized_at?'Your result is saved in this browser.':'You can save a partial workout. Unchecked exercises stay incomplete.';
+ if(session?.completion_dirty)return {text:'Save',label:'Save updated workout result'};
+ if(session?.finalized_at)return {text:'Review',label:'Review saved workout result'};
+ return {text:'Mark done',label:today?'Mark today’s workout done and save result':'Mark this workout done and save result'};
 }
 function finishMarkup(stats,today,session){
- return `<section class="workout-finish workout-finish-inline" aria-label="Save workout result"><button type="button" class="button" data-finish-workout ${stats.done?'':'disabled'}>${finishLabel(today,session)}</button><p data-workout-finish-note>${finishNote(stats,session)}</p></section>`;
+ const {text,label}=finishLabel(today,session);
+ return `<button type="button" class="button workout-progress-save" data-finish-workout aria-label="${label}" ${stats.done?'':'disabled'}>${text}</button>`;
 }
 function refreshWorkoutProgress(){
  const view=state.visibleWorkout, host=app.querySelector('[data-workout-progress]');
@@ -727,9 +727,8 @@ function refreshWorkoutProgress(){
   const label=host.querySelector(`[data-workout-zone="${zone}"] .workout-zone-percent`);
   if(label)label.textContent=part.percent+'%';
  }
- const finish=host.querySelector('[data-finish-workout]'), note=host.querySelector('[data-workout-finish-note]');
- if(finish){finish.disabled=!stats.done;finish.textContent=finishLabel(today,saved);}
- if(note)note.textContent=finishNote(stats,saved);
+ const finish=host.querySelector('[data-finish-workout]');
+ if(finish){const {text,label}=finishLabel(today,saved);finish.disabled=!stats.done;finish.textContent=text;finish.setAttribute('aria-label',label);}
  const recent=app.querySelector('[data-recent-workout-region]');
  if(recent){const fresh=recentWorkoutMarkup(view.date);if(recent.dataset.markup!==fresh){recent.innerHTML=fresh;recent.dataset.markup=fresh;}}
 }
@@ -760,7 +759,6 @@ function renderDetail() {
  <section id="exercise-movement" aria-label="Movement">
  ${humanDemoMarkup(item.name,{override:item.workoutRole==='trainer'?item.media:null})}
  ${movement}
- <p class="safety-line detail-safety"><b>Safety</b><br>${escapeHtml(item.safetyCue||'Stop for sharp pain, dizziness, or unusual breathlessness.')}</p>
  </section></main>`;
 }
 

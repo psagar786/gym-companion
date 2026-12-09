@@ -41,17 +41,16 @@ export function workoutProgressMarkup(stats, {actionMarkup=''}={}) {
     return `<span class="workout-progress-track" data-zone-color="${zone}" style="--workout-segment:${total};--workout-fill:${percent}%;"><span></span></span>`;
   }).join('');
   return `<section class="workout-progress-panel" aria-label="Workout progress">
-    <div class="workout-progress-header"><div><b>Workout progress</b><span data-workout-count>${stats.done} of ${stats.total} exercises done</span></div><strong data-workout-percent>${stats.percent}%</strong></div>
+    <div class="workout-progress-header"><div><b>Workout progress</b><span data-workout-count>${stats.done} of ${stats.total} exercises done</span></div>${actionMarkup}<strong data-workout-percent>${stats.percent}%</strong></div>
     ${bars ? `<div class="workout-progress-segments" role="progressbar" aria-label="Overall workout completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${stats.percent}" aria-valuetext="${stats.done} of ${stats.total} exercises done">${bars}</div>` : ''}
     <ul class="workout-progress-legend">${labels}</ul>
-    ${actionMarkup}
   </section>`;
 }
 
 export function workoutSummaryMarkup(stats, {saved=false, today=false}={}) {
   const note = saved ? (today ? 'Saved to today’s history on this device.' : 'Saved to workout history on this device.') : 'This workout was not saved to history.';
   return `<div class="workout-summary-content">
-    <div class="workout-summary-heading"><h2 id="workout-summary-title">Workout summary</h2><strong data-workout-percent>${stats.percent}%</strong></div>
+    <div class="workout-summary-heading"><h2 id="workout-summary-title">Workout result</h2><strong data-workout-percent>${stats.percent}%</strong></div>
     <p class="workout-summary-count">${stats.done} of ${stats.total} exercises done</p>
     ${workoutRingsMarkup(stats)}
     <p class="workout-summary-note">${note}</p>

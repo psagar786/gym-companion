@@ -53,11 +53,26 @@ try {
  await assertPercent(percent,75);
 
  assert.equal(await finish.locator('xpath=ancestor::*[@data-workout-progress]').count(),1);
+ assert.equal(await finish.textContent(),'Mark done');
+ assert.match(await finish.getAttribute('aria-label'),/mark .+ workout done and save result/i);
+ await page.setViewportSize({width:320,height:844});
+ assert.equal(await page.locator('.workout-finish').count(),0);
+ const geometry=await page.locator('.workout-progress-header').evaluate(header=>{
+  const title=header.querySelector('b').getBoundingClientRect(), cta=header.querySelector('[data-finish-workout]').getBoundingClientRect(), score=header.querySelector('[data-workout-percent]').getBoundingClientRect();
+  return {inside: title.right<=cta.left && cta.right<=score.left && score.right<=innerWidth, hit:cta.height>=44&&cta.width>=44, overflow:document.documentElement.scrollWidth>innerWidth, sharedY:cta.top<=score.top&&score.bottom<=cta.bottom};
+ });
+ assert.deepEqual(geometry,{inside:true,hit:true,overflow:false,sharedY:true});
+ await page.setViewportSize({width:390,height:844});
  await finish.click();
  await summary.waitFor();
  await assertPercent(summary,75);
  assert.equal(await summary.locator('.workout-activity-track').count(),3);
  assert.equal(await summary.locator('.workout-activity-fill').count(),3);
+ for(const zone of ['warmup','main','recovery']){
+  const fill=await page.locator(`.workout-progress-track[data-zone-color="${zone}"] > span`).evaluate(n=>getComputedStyle(n).backgroundColor);
+  const ring=await summary.locator(`[data-ring-zone="${zone}"]`).evaluate(n=>getComputedStyle(n).stroke);
+  assert.equal(ring,fill,zone+' segment and achievement ring colors differ');
+ }
  for(const [name,value] of [['warmup',100],['main',83],['recovery',33]]){
   await assertPercent(summary.locator(`[data-workout-zone="${name}"]`),value);
  }
@@ -66,7 +81,8 @@ try {
  await page.reload();
  await start(2);
  await assertPercent(percent,75);
- assert.match(await finish.innerText(),/review saved result/i);
+ assert.equal(await finish.innerText(),'Review');
+ assert.equal(await finish.getAttribute('aria-label'),'Review saved workout result');
  await finish.click();
  await summary.waitFor();
  await assertPercent(summary,75);
@@ -81,14 +97,16 @@ try {
  await page.clock.setFixedTime(new Date('2026-12-09T07:01:00Z'));
  await done('slots').nth(5).click();
  await assertPercent(percent,83);
- assert.match(await finish.innerText(),/save updated result/i);
+ assert.equal(await finish.innerText(),'Save');
+ assert.equal(await finish.getAttribute('aria-label'),'Save updated workout result');
  assert.equal(await finalStamp(),firstStamp,'Automatic checklist edits should not change finalization timestamp');
  await finish.click();
  await summary.waitFor();
  await assertPercent(summary,83);
  assert.notEqual(await finalStamp(),firstStamp);
  await summary.locator('[data-close-workout-summary]').click();
- assert.match(await finish.innerText(),/review saved result/i);
+ assert.equal(await finish.innerText(),'Review');
+ assert.equal(await finish.getAttribute('aria-label'),'Review saved workout result');
  await done('slots').nth(5).click();
  await assertPercent(percent,75);
  await finish.click();
@@ -113,11 +131,13 @@ try {
  await assertCleared();
  await undo.waitFor();
  assert.equal(await undo.evaluate(n=>n===document.activeElement),true,'Focus did not move to Undo');
- assert.match(await finish.innerText(),/mark .+ workout complete/i);
+ assert.equal(await finish.innerText(),'Mark done');
+ assert.match(await finish.getAttribute('aria-label'),/mark .+ workout done and save result/i);
  await undo.click();
  await assertPercent(percent,75);
  assert.equal(await page.locator('input[data-check]:checked').count(),9);
- assert.match(await finish.innerText(),/review saved result/i);
+ assert.equal(await finish.innerText(),'Review');
+ assert.equal(await finish.getAttribute('aria-label'),'Review saved workout result');
  assert.equal(await reset.evaluate(n=>n===document.activeElement),true,'Focus did not return to Clear');
  assert.deepEqual(nativeDialogs,[],'Undo opened a blocking browser dialog');
  await reset.click();
@@ -149,6 +169,15 @@ try {
  assert.equal(await lastWeek.locator('.workout-activity-track').count(),6);
  assert.match(await lastWeek.innerText(),/67%/);
  assert.equal(await page.locator('.calendar-panel').count(),1);
+ const palette={warmup:'rgb(246, 189, 102)',main:'rgb(255, 141, 112)',recovery:'rgb(131, 211, 160)'};
+ for(const [zone,color] of Object.entries(palette)){
+  const calendarDot=page.locator(`.calendar-legend .ring-${zone}`).first();
+  assert.equal(await calendarDot.evaluate(n=>getComputedStyle(n).backgroundColor),color);
+  if(zone!=='recovery'){
+   const actual=lastWeek.locator(`[data-ring-zone="${zone}"]`).first();
+   assert.equal(await actual.evaluate(n=>getComputedStyle(n).stroke),color);
+  }
+ }
  assert.equal(await page.getByRole('button',{name:/today’s habits/i}).count(),0);
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});

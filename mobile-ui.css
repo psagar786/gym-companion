@@ -102,9 +102,9 @@
 
 .member-app .workout-plan-switch select{font-size:1rem}
 /* The old calendar legend used different colors from workout progress. */
-.member-app .calendar-panel .ring.complete.ring-main{background:#ff8d70}
-.member-app .calendar-panel .ring.complete.ring-warmup{background:#f6bd66}
-.member-app .calendar-panel .ring.complete.ring-recovery{background:#83d3a0}
+.member-app .calendar-panel .ring.complete.ring-main{background:var(--workout-main)}
+.member-app .calendar-panel .ring.complete.ring-warmup{background:var(--workout-warmup)}
+.member-app .calendar-panel .ring.complete.ring-recovery{background:var(--workout-recovery)}
 
 /* Same flat list and spacing for warm-up, lifts, and recovery. */
 .member-app [data-motion-workout] :is(.workout-list,.guided-scroll){display:grid;gap:0;padding-inline:0}

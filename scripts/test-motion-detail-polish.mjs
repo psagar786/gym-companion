@@ -17,7 +17,7 @@ try{
   document.querySelector('#app').innerHTML='<main class="shell exercise-detail-screen"><section id="exercise-movement">'+m([
    {phase:'start',image:start,instruction:'Start with your feet planted.'},
    {phase:'movement',image:end,instruction:'Press and lower under control.'}
-  ],{name:'Press'})+'<section id="missing">'+v('No verified media',{override:{reference:'https://example.org/guide',referenceType:'guide',referenceLabel:'Should not surface'}})+m([{phase:'start',image:'https://example.org/wrong.png',instruction:'Use the existing cue.'}],{name:'Unknown'})+'</section></section></main>';
+  ],{name:'Press'})+'<section id="missing">'+v('No verified media',{override:{reference:'https://example.org/guide',referenceType:'guide',referenceLabel:'Should not surface'}})+m([{phase:'start',image:'https://example.org/wrong.png',instruction:'Use the existing cue.'}],{name:'Unknown'})+'</section></section><div style="height:1400px" aria-hidden="true"></div></main>';
   init();
   </script>`}));
   await page.goto(origin+'/qa-detail-polish');
@@ -25,12 +25,12 @@ try{
   await figure.waitFor();
   await page.waitForFunction(()=>document.querySelector('[data-detail-poses]')?.hasAttribute('data-pose-ready'));
   const control=figure.locator('button');
-  await control.waitFor();
   const names=await page.locator('#missing').innerText();
   assert.ok(names.includes('Use the existing cue.'));
   assert.equal(await page.locator('#missing img,#missing iframe,#missing a').count(),0);
   assert.doesNotMatch(await page.locator('main').innerText(),/No verified|Watch at source|How to progress|Video from/);
   if(reducedMotion==='reduce'){
+   await control.waitFor();
    assert.equal(await control.innerText(),'Show end pose');
    assert.equal(await figure.locator('[data-detail-pose-end]').evaluate(e=>getComputedStyle(e).animationName),'none');
    await control.click();
@@ -40,14 +40,19 @@ try{
   }else{
    await page.waitForFunction(()=>document.querySelector('[data-detail-poses]')?.hasAttribute('data-pose-visible'));
    assert.equal(await figure.locator('[data-detail-pose-end]').evaluate(e=>getComputedStyle(e).animationPlayState),'running');
-   await control.click();
+   assert.equal(await control.isVisible(),false);
+   assert.equal(await figure.locator('[data-detail-pose-end]').evaluate(e=>getComputedStyle(e).animationIterationCount),'infinite');
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+   await page.waitForFunction(()=>!document.querySelector('[data-detail-poses]')?.hasAttribute('data-pose-visible'));
    assert.equal(await figure.locator('[data-detail-pose-end]').evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
-   assert.equal(await control.innerText(),'Play illustration');
+   await page.evaluate(()=>scrollTo(0,0));
+   await page.waitForFunction(()=>document.querySelector('[data-detail-poses]')?.hasAttribute('data-pose-visible'));
+   assert.equal(await figure.locator('[data-detail-pose-end]').evaluate(e=>getComputedStyle(e).animationPlayState),'running');
   }
   assert.equal(await page.evaluate(()=>innerWidth===document.documentElement.scrollWidth),true);
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   await page.close();
  }
- console.log('PASS: genuine approved pair loads, illustration loops and pauses, reduced motion manual stepping, missing source falls back to cues without false figures or external links, 320px no overflow.');
+ console.log('PASS: genuine approved pair loads, illustration loops visibly and suspends offscreen, reduced motion manual stepping, missing source falls back to cues without false figures or external links, 320px no overflow.');
 }finally{await browser.close();server.kill();}

@@ -1,7 +1,7 @@
-:where(.workout-progress-panel,.workout-summary-dialog) {--workout-track:#353535;--workout-warmup:#f6bd66;--workout-main:#ff8d70;--workout-recovery:#83d3a0}
-:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="warmup"],[data-zone-color="warmup"]) {--workout-zone:var(--workout-warmup)}
-:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="main"],[data-zone-color="main"]) {--workout-zone:var(--workout-main)}
-:where(.workout-progress-panel,.workout-summary-dialog) :is([data-workout-zone="recovery"],[data-zone-color="recovery"]) {--workout-zone:var(--workout-recovery)}
+:root {--workout-track:#353535;--workout-warmup:#f6bd66;--workout-main:#ff8d70;--workout-recovery:#83d3a0}
+:is([data-workout-zone="warmup"],[data-zone-color="warmup"],[data-ring-zone="warmup"]) {--workout-zone:var(--workout-warmup)}
+:is([data-workout-zone="main"],[data-zone-color="main"],[data-ring-zone="main"]) {--workout-zone:var(--workout-main)}
+:is([data-workout-zone="recovery"],[data-zone-color="recovery"],[data-ring-zone="recovery"]) {--workout-zone:var(--workout-recovery)}
 .workout-progress-panel {background:#202020;border:1px solid var(--line,#383838);border-radius:14px;padding:13px 14px;margin:12px 0 16px}
 .workout-progress-header,.workout-summary-heading {display:flex;justify-content:space-between;align-items:center;gap:8px}
 .workout-progress-header div {display:grid;gap:4px}
@@ -18,7 +18,7 @@
 .workout-top-actions > :last-child {margin-inline-start:auto}
 .workout-text-action {min-height:44px;padding:5px 7px;border:0;border-radius:7px;background:none;color:#ffac96;font-size:.85rem;font-weight:700;text-align:start}
 .workout-text-action:hover {text-decoration:underline}
-.workout-text-action:focus-visible,.workout-summary-dialog button:focus-visible,.workout-finish button:focus-visible {outline:2px solid #ffb59f;outline-offset:2px}
+.workout-text-action:focus-visible,.workout-summary-dialog button:focus-visible,.workout-progress-save:focus-visible {outline:2px solid #ffb59f;outline-offset:2px}
 .workout-summary-dialog {width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 32px);overscroll-behavior:contain;overflow:auto;padding:0;border:1px solid #525252;border-radius:18px;background:#202020;color:var(--ink,#f7f3eb)}
 .workout-summary-dialog::backdrop {background:rgba(0,0,0,.72)}
 .workout-summary-content {padding:clamp(13px,4vw,22px)}
@@ -32,8 +32,6 @@
 .workout-summary-ring.is-empty {background:var(--workout-track)}
 .workout-summary-note {margin:16px 0 12px}
 .workout-summary-content button {min-height:44px;width:100%}
-.workout-finish {margin:14px 0}
-.workout-finish button {min-height:44px;width:100%}
 @media (prefers-reduced-motion:reduce) {.workout-progress-track > span {transition:none}}
 @media (forced-colors:active) {.workout-zone-dot,.workout-progress-track,.workout-summary-ring {border:1px solid CanvasText}.workout-progress-track > span {background:Highlight}}
 /* Align values consistently even when one section reaches three digits. */
@@ -42,23 +40,16 @@
 .workout-zone-percent{grid-column:2}
 
 /* Compact, high-contrast activity rings with plain-text values. */
-.workout-activity-rings {--activity-main:#a6f16f;--activity-warmup:#5edb94;--activity-recovery:#4ad3b1;display:grid;grid-template-columns:minmax(48px,78px) minmax(0,1fr);align-items:center;gap:10px;width:100%}
+.workout-activity-rings {display:grid;grid-template-columns:minmax(48px,78px) minmax(0,1fr);align-items:center;gap:10px;width:100%}
 .workout-activity-dial {display:block;width:100%;aspect-ratio:1;overflow:visible}
 .workout-activity-dial circle {fill:none;stroke-width:5}
 .workout-activity-track {stroke:#383e37}
-.workout-activity-fill[data-ring-zone="main"] {stroke:var(--activity-main)}
-.workout-activity-fill[data-ring-zone="warmup"] {stroke:var(--activity-warmup)}
-.workout-activity-fill[data-ring-zone="recovery"] {stroke:var(--activity-recovery)}
+.workout-activity-fill {stroke:var(--workout-zone)}
 .workout-activity-legend {list-style:none;padding:0;margin:0;display:grid;gap:5px}
 .workout-activity-legend li {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:baseline;color:var(--ink,#f7f3eb);font-size:.76rem;min-width:0}
-.workout-activity-legend li strong {font-variant-numeric:tabular-nums;color:var(--activity-main);text-align:right}
-.workout-activity-legend li[data-workout-zone="warmup"] strong {color:var(--activity-warmup)}
-.workout-activity-legend li[data-workout-zone="recovery"] strong {color:var(--activity-recovery)}
+.workout-activity-legend li strong {font-variant-numeric:tabular-nums;color:var(--workout-zone);text-align:right}
 .workout-activity-legend li small {color:var(--muted,#b9b4ad);font-size:.7rem;text-align:right}
 .workout-summary-content .workout-activity-rings {padding:8px 0;grid-template-columns:minmax(64px,90px) minmax(0,1fr);gap:16px}
-.workout-finish.workout-finish-inline {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:11px 0 0;margin:9px 0 0;border-top:1px solid var(--line,#383838)}
-.workout-finish-inline button {width:auto;max-width:100%;font-size:.86rem}
-.workout-finish-inline p {flex:1 1 135px;margin:0;color:var(--muted,#b9b4ad);font-size:.75rem;line-height:1.35}
 .workout-recent {margin:6px 0 16px}
 .workout-recent h2,.workout-weekly-history h2 {margin:0;font-size:1rem}
 .workout-recent .workout-history-list {margin-top:8px}
@@ -79,7 +70,6 @@
 @media(max-width:355px) {
  .workout-activity-legend li {grid-template-columns:minmax(0,1fr) auto}
  .workout-activity-legend li small {grid-column:1/-1;text-align:start;margin-top:-3px}
- .workout-finish-inline button {width:100%}
 }
 @media(forced-colors:active) {
  .workout-activity-dial .workout-activity-track {stroke:GrayText}
@@ -91,3 +81,24 @@
 .workout-history-open .workout-history-meta {margin:0}
 .workout-history-card .workout-activity-rings {margin-top:6px}
 .workout-weekly-history .workout-history-list {margin-top:8px}
+
+/* Marker, rollup and result colors use the same three semantic tokens. */
+.hero-ring-main {stroke:var(--workout-main)}
+.hero-ring-warmup {stroke:var(--workout-warmup)}
+.hero-ring-recovery {stroke:var(--workout-recovery)}
+.ring-main {background:var(--workout-main)}
+.ring-warmup {background:var(--workout-warmup)}
+.ring-recovery {background:var(--workout-recovery)}
+
+/* Put saving where the score is, rather than in a separate action block. */
+.workout-progress-header {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.workout-progress-header:has(.workout-progress-save) {grid-template-columns:minmax(0,1fr) auto auto}
+.workout-progress-header .workout-progress-save {min-height:44px;min-width:44px;padding:0 9px;white-space:nowrap;font-size:.78rem;font-weight:750;color:#21120d;background:var(--workout-main);border:1px solid transparent}
+.workout-progress-save:not(:disabled):hover {background:#ffa28b}
+.workout-progress-header .workout-progress-save:disabled {background:#34312f;color:#c8bcb5;cursor:not-allowed}
+@media(max-width:355px) {
+ .workout-progress-header div {gap:2px}
+ .workout-progress-header div b {font-size:.9rem}
+ .workout-progress-header [data-workout-count] {font-size:.74rem}
+ .workout-progress-header [data-workout-percent] {font-size:1.30rem}
+}

@@ -1,4 +1,4 @@
-import {humanDemoCatalog} from './human-demo-catalog.js?v=motion-21';
+import {humanDemoCatalog} from './human-demo-catalog.js?v=motion-22';
 
 const escape = value=>String(value??'').replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const key = value=>String(value??'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -73,7 +73,7 @@ export function exerciseIllustrationsMarkup(steps,{name='',allowImages=true}={})
   if(!paths.length&&!cues)return '';
   const main=paths[0], overlay=paths.length===2&&paths[0].image!==paths[1].image?paths[1]:null;
   const still=(step,extra='')=>`<img ${extra} src="${escape(step.image)}" alt="${escape(step.alt||`${component||name||'Exercise'} ${labelFor(step.phase).toLowerCase()} position`)}" width="512" height="512" loading="lazy" decoding="async">`;
-  const drawing=main?`<figure class="detail-pose-figure" data-detail-poses><div class="detail-pose-frame">${still(main,'data-detail-pose-start')}${overlay?still(overlay,'data-detail-pose-end aria-hidden="true"'):''}</div>${overlay?'<figcaption><span>Start and end poses</span><button type="button" class="pill" data-toggle-detail-poses hidden>Pause illustration</button></figcaption>':''}</figure>`:'';
+  const drawing=main?`<figure class="detail-pose-figure" data-detail-poses><div class="detail-pose-frame">${still(main,'data-detail-pose-start')}${overlay?still(overlay,'data-detail-pose-end aria-hidden="true"'):''}</div>${overlay?'<figcaption><span>Start and end poses</span><button type="button" class="pill" data-toggle-detail-poses hidden>Show end pose</button></figcaption>':''}</figure>`:'';
   return `<article class="card detail-illustration-card">${component?`<h3>${escape(component)}</h3>`:''}${drawing}${cues?`<ul class="detail-pose-cues">${cues}</ul>`:''}</article>`;
  }).filter(Boolean).join('');
  return html?`<section class="detail-illustrations" aria-label="Movement illustrations and cues"><h2>Movement guide</h2>${html}</section>`:'';
@@ -102,9 +102,9 @@ function trackDetailPoses(root){
   const showEndForReader=endOnly||(ready&&reduced.matches&&figure.hasAttribute('data-pose-manual-end'));
   first.setAttribute('aria-hidden',String(showEndForReader));
   end.setAttribute('aria-hidden',String(!showEndForReader));
-  control.hidden=!ready;
-  if(!ready)return;
-  control.textContent=reduced.matches?(figure.hasAttribute('data-pose-manual-end')?'Show start pose':'Show end pose'):(figure.hasAttribute('data-pose-paused')?'Play illustration':'Pause illustration');
+  control.hidden=!ready||!reduced.matches;
+  if(!ready||!reduced.matches)return;
+  control.textContent=figure.hasAttribute('data-pose-manual-end')?'Show start pose':'Show end pose';
  }
  function scan(){
   for(const figure of active)if(!root.contains(figure)){observer?.unobserve(figure);active.delete(figure);}
@@ -112,7 +112,7 @@ function trackDetailPoses(root){
    if(seen.has(figure)&&active.has(figure))continue;
    active.add(figure);
    observer?.observe(figure);
-   if(!observer)figure.setAttribute('data-pose-visible','');
+   figure.toggleAttribute('data-pose-background',document.hidden);
    if(!seen.has(figure)){
     seen.add(figure);
     figure.querySelectorAll('img').forEach(img=>{
@@ -125,10 +125,9 @@ function trackDetailPoses(root){
  }
  root.addEventListener('click',event=>{
   const control=event.target.closest('[data-toggle-detail-poses]');
-  if(!control)return;
+  if(!control||control.hidden||!reduced.matches)return;
   const figure=control.closest('[data-detail-poses]');
-  if(reduced.matches)figure.toggleAttribute('data-pose-manual-end');
-  else figure.toggleAttribute('data-pose-paused');
+  figure.toggleAttribute('data-pose-manual-end');
   sync(figure);
  });
  reduced.addEventListener('change',()=>{for(const figure of active){figure.removeAttribute('data-pose-manual-end');sync(figure);}});
