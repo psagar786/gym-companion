@@ -83,7 +83,8 @@ try{
   assert.equal(await p.locator('#exercise-setup,[data-exercise-mode]').count(),0);
   assert.ok(await p.locator('#exercise-movement').isVisible(),name);
   const illustration=p.locator('#exercise-movement [data-detail-pose-start]').first();
-  await illustration.evaluate(img=>img.decode());
+  await illustration.scrollIntoViewIfNeeded();
+  try { await illustration.evaluate(img=>img.decode()); } catch(error) { throw new Error(name+' illustration '+await illustration.getAttribute('src')+': '+error.message); }
   assert.ok(await illustration.evaluate(img=>img.naturalWidth>0),name);
   count.movement++;
   await p.locator('[data-close-detail]').click();
